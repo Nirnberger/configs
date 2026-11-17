@@ -167,6 +167,13 @@ return {
 				desc = "Debug: Stop",
 			},
 			{
+				"<leader>df",
+				function()
+					require("dapui").float_element("console", { enter = true, width = 160, height = 40 })
+				end,
+				desc = "Debug: Console as big float (q closes)",
+			},
+			{
 				"<leader>du",
 				function()
 					-- reset: windows dragged out of shape come back at their configured size

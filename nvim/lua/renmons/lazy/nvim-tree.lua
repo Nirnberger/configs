@@ -11,6 +11,7 @@ return {
 	opts = {
 		-- ~15% of the window width, at least 30 columns (laptop keeps 30, ultrawide grows)
 		view = {
+			preserve_window_proportions = true, -- tree keeps its width when other windows open / close
 			width = function()
 				return math.max(30, math.floor(vim.o.columns * 0.15))
 			end,
