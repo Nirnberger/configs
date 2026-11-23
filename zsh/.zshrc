@@ -70,14 +70,12 @@ fzf_history() { eval "$(history | fzf +s --tac | sed 's/ *[0-9]* *//')"; }
 
 alias nconf='jumpDir=$(pwd) && cd ~/.config/nvim/ && nvim init.lua && cd $jumpDir && unset jumpDir'
 alias rhis="fzf_history"
-alias python="python3"
 alias zconf="nvim ~/.zshrc"
 alias rsource="source ~/.zshrc"
 alias ls="eza --group-directories-first"
 alias ll="eza -lah --git --group-directories-first"
 alias lt="eza --tree -L2"
 alias cat="bat --paging=never"
-alias pip="pip3"
 alias fman='compgen -c | fzf | xargs man'
 alias suml='awk "{ sum+=\$1 } END { print sum }"'
 alias sshpw="ssh -o PreferredAuthentications=password"
@@ -161,4 +159,5 @@ export FZF_ALT_C_OPTS="--preview 'eza --tree -L2 --color=always {}'"
 _cached_init fzf fzf --zsh
 _cached_init starship starship init zsh
 
-
+# Maven GitHub Packages (~/.m2/settings.xml)
+export GH_PACKAGES_TOKEN="$(env -u GH_TOKEN -u GITHUB_TOKEN gh auth token 2>/dev/null)"

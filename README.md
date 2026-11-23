@@ -1,4 +1,4 @@
-# configs
+#configs
 
 Lives directly in `~/.config`. `.gitignore` ignores everything except the folders listed in it,
 so the other apps' config dirs never get committed.

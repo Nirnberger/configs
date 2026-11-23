@@ -20,7 +20,7 @@ return {
 		update_focused_file = { enable = true }, -- was chadtree `follow`
 		git = { enable = true },
 		filters = {
-			dotfiles = true, -- toggle with H inside the tree
+			dotfiles = false, -- dotfiles visible; toggle with H inside the tree
 			-- vim regex, not globs
 			custom = {
 				"^\\.git$",

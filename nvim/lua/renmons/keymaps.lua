@@ -5,6 +5,12 @@ local map = vim.keymap.set
 -- Better defaults
 map({ "n", "v" }, "<Space>", "<Nop>", { silent = true })
 
+-- German layout: ö/ä act as [ and ], so every [x / ]x motion (conflicts, hunks, diagnostics) works
+map({ "n", "x", "o" }, "ö", "[", { remap = true })
+map({ "n", "x", "o" }, "ä", "]", { remap = true })
+map({ "n", "x", "o" }, "Ö", "{", { remap = true })
+map({ "n", "x", "o" }, "Ä", "}", { remap = true })
+
 -- Blank-line dd goes to void register
 map("n", "dd", function()
 	if vim.api.nvim_get_current_line():match("^%s*$") then
