@@ -1,57 +1,57 @@
 -- <leader>zz: walk through spelling mistakes one by one and pick a fix from a list
 local M = {}
 
-local function replace_current_word(new_word)
-	local word = vim.fn.expand("<cword>")
-	if word == "" then
-		return
+-- Replace the occurrence of `word` at or after `col` (0-based) in `line`.
+-- Returns the new line, or nil when the word is empty or not found.
+function M.replace_word(line, col, word, new_word)
+	if word == nil or word == "" then
+		return nil
 	end
 
-	local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-	local line = vim.api.nvim_get_current_line()
 	local cursor = col + 1 -- string positions are 1-based
-
-	-- find the occurrence of <cword> that contains (or follows) the cursor
 	local start = 1
 	while true do
 		local s, e = line:find(word, start, true) -- plain find, no patterns
 		if not s then
-			return
+			return nil
 		end
 		if e >= cursor then
-			vim.api.nvim_buf_set_text(0, row - 1, s - 1, row - 1, e, { new_word })
-			return
+			return line:sub(1, s - 1) .. new_word .. line:sub(e + 1)
 		end
 		start = e + 1
 	end
 end
 
-local function get_spelling_context(radius)
+-- A short slice of `line` around `col` (0-based) for the selection prompt.
+function M.context(line, col, radius)
 	radius = radius or 50
 
-	local cursor = vim.api.nvim_win_get_cursor(0)
-	local row = cursor[1]
-	local col = cursor[2]
-
-	local line = vim.api.nvim_buf_get_lines(0, row - 1, row, false)[1] or ""
-
-	-- col is 0-based, string.sub is 1-based
-	local cursor_col = col + 1
-
-	local start_col = math.max(1, cursor_col - radius)
-	local end_col = math.min(#line, cursor_col + radius)
+	local cursor = col + 1 -- string positions are 1-based
+	local start_col = math.max(1, cursor - radius)
+	local end_col = math.min(#line, cursor + radius)
 
 	local context = line:sub(start_col, end_col)
-
 	if start_col > 1 then
 		context = "…" .. context
 	end
-
 	if end_col < #line then
 		context = context .. "…"
 	end
-
 	return context
+end
+
+local function replace_current_word(new_word)
+	local word = vim.fn.expand("<cword>")
+	local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+	local replaced = M.replace_word(vim.api.nvim_get_current_line(), col, word, new_word)
+	if replaced then
+		vim.api.nvim_buf_set_lines(0, row - 1, row, false, { replaced })
+	end
+end
+
+local function get_spelling_context(radius)
+	local _, col = unpack(vim.api.nvim_win_get_cursor(0))
+	return M.context(vim.api.nvim_get_current_line(), col, radius)
 end
 
 local function fix_next_spelling_mistake()

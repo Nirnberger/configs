@@ -1,0 +1,36 @@
+name: nvim
+
+on:
+  push:
+    paths: ["nvim/**", ".github/workflows/nvim.yml"]
+  pull_request:
+    paths: ["nvim/**", ".github/workflows/nvim.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      # the repo *is* ~/.config, so nvim/ is found without copying anything
+      XDG_CONFIG_HOME: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: stable
+
+      - name: formatting
+        uses: JohnnyMorganz/stylua-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: latest
+          args: --check nvim/lua nvim/tests
+
+      - name: plugins match lazy-lock.json
+        run: |
+          nvim --headless "+Lazy! restore" +qa
+          git diff --exit-code -- nvim/lazy-lock.json
+
+      - name: spell unit checks
+        run: nvim --headless --clean -l nvim/tests/spell.lua

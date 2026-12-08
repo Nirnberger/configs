@@ -56,6 +56,22 @@ Then:
 | `lazy_init.lua` | lazy.nvim bootstrap and pinning |
 | `lazy/*.lua` | one file per plugin: spec, opts, keys |
 
+## Checks
+
+CI (`.github/workflows/nvim.yml`) runs when `nvim/` changes:
+
+- `stylua --check nvim/lua nvim/tests`
+- `:Lazy! restore` must not change `nvim/lazy-lock.json`
+- the spell unit checks in `nvim/tests/spell.lua`
+
+Locally the same, plus an environment report:
+
+```bash
+stylua --check nvim/lua nvim/tests
+nvim --headless --clean -l nvim/tests/spell.lua
+nvim "+checkhealth renmons"
+```
+
 ## Keeping it in sync
 - New brew package you want everywhere: add it to `Brewfile`.
 - After `:Lazy update`, commit `nvim/lazy-lock.json` so the other machine gets the same versions.
