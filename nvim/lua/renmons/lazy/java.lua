@@ -39,16 +39,32 @@ end
 local jdk_latest = jdk_home(nil)
 local jdk21 = jdk_home(21)
 
+-- jdtls ships some of the same bundles as the java-test extension (org.objectweb.asm).
+-- Loading a bundle with the same name and version twice makes jdtls drop the whole
+-- extension bundle list ("A bundle is already installed with the name ...").
+local function jdtls_plugin_names()
+	local names = {}
+	for _, jar in ipairs(vim.fn.glob(mason .. "/packages/jdtls/plugins/*.jar", true, true)) do
+		names[vim.fn.fnamemodify(jar, ":t")] = true
+	end
+	return names
+end
+
 local function bundles()
 	local jars = vim.fn.glob(
 		mason .. "/packages/java-debug-adapter/extension/server/com.microsoft.java.debug.plugin-*.jar",
 		true,
 		true
 	)
+	local provided = jdtls_plugin_names()
 	for _, jar in ipairs(vim.fn.glob(mason .. "/packages/java-test/extension/server/*.jar", true, true)) do
 		local name = vim.fn.fnamemodify(jar, ":t")
 		-- these two are not OSGi bundles, jdtls refuses to load them
-		if name ~= "com.microsoft.java.test.runner-jar-with-dependencies.jar" and name ~= "jacocoagent.jar" then
+		if
+			name ~= "com.microsoft.java.test.runner-jar-with-dependencies.jar"
+			and name ~= "jacocoagent.jar"
+			and not provided[name]
+		then
 			table.insert(jars, jar)
 		end
 	end
@@ -101,6 +117,13 @@ local function start()
 
 	local extended = vim.deepcopy(jdtls.extendedClientCapabilities)
 	extended.resolveAdditionalTextEditsSupport = true
+
+	-- Commands jdtls sends to the client (VS Code extension territory) and that Neovim
+	-- does not implement. Acknowledging them avoids "Command ... not supported on
+	-- client" errors in :LspLog; neither changes anything here: the debug/test bundles
+	-- are already passed in init_options, and setContext only toggles VS Code UI state.
+	vim.lsp.commands.setContext = function() end
+	vim.lsp.commands["_java.reloadBundles.command"] = function() end
 
 	jdtls.start_or_attach({
 		cmd = {
