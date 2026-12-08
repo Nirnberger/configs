@@ -44,7 +44,9 @@ nvim --headless "+Lazy! restore" +qa
 nvim --headless "+lua require('lazy').load({ plugins = { 'blink.cmp' } })" \
   "+lua vim.wait(60000, function() return package.loaded['blink.cmp.completion'] ~= nil end)" +qa
 echo "Installing treesitter parsers..."
-nvim --headless "+TSInstall c lua vim vimdoc query python rust javascript typescript tsx html graphql bash json yaml toml java dockerfile hcl terraform markdown markdown_inline latex elixir" +qa
+# :TSInstall is async and +qa would quit before the parsers are built, so wait for the task
+TS_PARSERS="c lua vim vimdoc query python rust javascript typescript tsx html graphql bash json yaml toml java dockerfile hcl terraform markdown markdown_inline latex elixir"
+nvim --headless "+lua require('nvim-treesitter').install(vim.split('$TS_PARSERS', ' ')):wait(600000)" +qa
 echo "Installing language servers, formatters and debuggers (takes a few minutes)..."
 nvim --headless "+MasonToolsInstallSync" +qa
 

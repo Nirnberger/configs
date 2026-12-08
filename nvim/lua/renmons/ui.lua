@@ -62,6 +62,8 @@ local function apply_highlights()
 	vim.api.nvim_set_hl(0, "InsertCursor", { fg = p.bg, bg = p.green })
 	vim.api.nvim_set_hl(0, "ReplaceCursor", { fg = p.bg, bg = p.red })
 
+	vim.api.nvim_set_hl(0, "CursorLine", { bg = p.bg_highlight })
+
 	-- Current line number in the same orange, so the cursor line is easy to find
 	vim.api.nvim_set_hl(0, "CursorLineNr", { fg = p.orange, bold = true })
 end

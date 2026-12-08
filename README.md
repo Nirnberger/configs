@@ -31,8 +31,8 @@ Then:
 
 - Open Ghostty: it starts zsh, which starts tmux. Only Ghostty and Alacritty do that; terminals
   inside IDEs or app panels stay a plain zsh.
-- `install.sh` installs the nvim plugins, every Treesitter parser from `nvim/lua/renmons/lazy/treesitter.lua`'s
-  list (see the `TSInstall` line) and every Mason package (language servers, formatters, debuggers).
+- `install.sh` installs the nvim plugins, every Treesitter parser listed in `TS_PARSERS` in
+  `install.sh` and every Mason package (language servers, formatters, debuggers).
 - Dev boxes (`prefix D` in tmux) need Tailscale, `Host homeserver` (or `DEV_HOST` in `~/.zshenv`)
   in `~/.ssh/config`, and `~/bin/dev` from the server, which isn't in this repo. `install.sh`
   fetches it when the server is reachable; otherwise set those up and run it again. Until then

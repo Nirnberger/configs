@@ -44,8 +44,11 @@ check(vim.wo.spell == false, "spell off in lua")
 local util = require("renmons.util")
 check(util.git_root() ~= nil, "git_root finds the repo")
 check(util.mason_path():find("mason", 1, true) ~= nil, "mason_path: " .. util.mason_path())
-util.mapper("Test", { buffer = 0 })("n", "<Plug>(renmons-test)", function() end, "prefix")
+local test_map = util.mapper("Test", { buffer = 0 })
+test_map("n", "<Plug>(renmons-test)", function() end, "prefix")
+test_map("n", "<Plug>(renmons-test2)", function() end, "second")
 check(vim.fn.maparg("<Plug>(renmons-test)", "n", false, true).desc == "Test: prefix", "mapper prefixes descs")
+check(vim.fn.maparg("<Plug>(renmons-test2)", "n", false, true).desc == "Test: second", "mapper keeps each desc")
 
 -- nothing heavy may load at startup; plugin specs must keep a trigger
 for _, name in ipairs({ "blink.cmp", "mason", "telescope", "oil", "vimtex", "dap", "conform", "neotest" }) do

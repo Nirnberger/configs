@@ -6,8 +6,8 @@ local M = {}
 --   map("n", "]h", fn, "Next hunk")  -->  desc = "Git: Next hunk"
 function M.mapper(prefix, opts)
 	return function(mode, lhs, rhs, desc)
-		opts = vim.tbl_extend("force", { desc = prefix .. ": " .. desc }, opts or {})
-		return vim.keymap.set(mode, lhs, rhs, opts)
+		local map_opts = vim.tbl_extend("force", opts or {}, { desc = prefix .. ": " .. desc })
+		return vim.keymap.set(mode, lhs, rhs, map_opts)
 	end
 end
 
