@@ -27,6 +27,11 @@ jobs:
           version: latest
           args: --check nvim/lua nvim/tests
 
+      - name: lua files compile
+        run: |
+          nvim --headless \
+            "+lua for _, f in ipairs(vim.fn.glob('nvim/**/*.lua', false, true)) do local chunk, err = loadfile(f); assert(chunk, f .. ': ' .. tostring(err)) end" +qa
+
       - name: plugins match lazy-lock.json
         run: |
           nvim --headless "+Lazy! restore" +qa
@@ -41,3 +46,6 @@ jobs:
             "+lua require('lazy').load({ plugins = { 'blink.cmp' } })" \
             "+lua vim.wait(60000, function() return package.loaded['blink.cmp.completion'] ~= nil end)" \
             "+lua assert(package.loaded['blink.cmp.completion'], 'blink.cmp did not finish setup')" +qa
+
+      - name: config loads, stays lazy
+        run: nvim --headless "+lua dofile('nvim/tests/config.lua')" +qa

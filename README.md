@@ -61,14 +61,20 @@ Then:
 CI (`.github/workflows/nvim.yml`) runs when `nvim/` changes:
 
 - `stylua --check nvim/lua nvim/tests`
+- every Lua file compiles (`loadfile`)
 - `:Lazy! restore` must not change `nvim/lazy-lock.json`
 - the spell unit checks in `nvim/tests/spell.lua`
+- blink.cmp finishes `setup()`
+- `nvim/tests/config.lua`: startup without errors, colourscheme, tab bar, diagnostics toggle,
+  spell rules, no heavy plugin loaded at startup, no duplicate global keymaps, and every
+  `<leader>` map has a description for which-key
 
 Locally the same, plus an environment report:
 
 ```bash
 stylua --check nvim/lua nvim/tests
 nvim --headless --clean -l nvim/tests/spell.lua
+nvim --headless "+lua dofile('nvim/tests/config.lua')" +qa
 nvim "+checkhealth renmons"
 ```
 
