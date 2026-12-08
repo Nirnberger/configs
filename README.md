@@ -72,6 +72,22 @@ nvim --headless --clean -l nvim/tests/spell.lua
 nvim "+checkhealth renmons"
 ```
 
+## Adding a plugin
+
+1. Add one spec file `nvim/lua/renmons/lazy/<name>.lua`. Always give it a trigger (`event`, `cmd`,
+   `ft` or `keys`) so it does not load at startup.
+2. `:Lazy` installs it; restart nvim and check the trigger actually fires.
+3. Commit the spec and `nvim/lazy-lock.json`. If it adds keymaps, add them to `KEYS.md`.
+4. Needs a binary? Add it to the `Brewfile` or to `ensure_installed` in
+   `nvim/lua/renmons/lazy/mason.lua`.
+
+## Troubleshooting
+
+- `:checkhealth renmons` checks the Neovim version, clipboard, Nerd Font flag, mason and the
+  external tools (`rg`, `fd`, `node`, `tree-sitter`, ...).
+- `:Lazy` shows a plugin's log when it failed to build; `:messages` has the startup errors.
+- `./install.sh` re-installs plugins, treesitter parsers and every Mason package.
+
 ## Keeping it in sync
 - New brew package you want everywhere: add it to `Brewfile`.
 - After `:Lazy update`, commit `nvim/lazy-lock.json` so the other machine gets the same versions.

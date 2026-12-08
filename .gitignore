@@ -6,6 +6,8 @@
 !Brewfile
 !install.sh
 !starship.toml
+!.editorconfig
+!.gitattributes
 
 !.github/
 !.github/**

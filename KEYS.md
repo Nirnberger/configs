@@ -18,16 +18,20 @@ Leader is `Space`, local leader is `,`.
 | `<leader>e` | Show the current file in the tree |
 | `<leader>nt` | Toggle the file tree |
 | `<leader>ff` | Find file |
+| `<leader>fF` | Find file, including ignored ones (e.g. `node_modules`) |
 | `<leader>fg` | Grep the project |
 | `<leader>fb` | Open buffers |
 | `<leader>fr` | Recent files |
 | `<leader>fw` | Grep the word under the cursor |
+| `<leader>ft` | All TODOs / FIXMEs in the project |
 | `<leader>f.` | Back to the last search |
 | `<leader>bn` / `bp` / `bd` | Next / previous / close buffer |
 | `<leader>sv` / `sh` | Split vertical / horizontal |
 | `<leader>se` / `sx` | Equal split sizes / close split |
 | `Ctrl w` then `>` / `<` | Split wider / narrower; keep pressing `>` `<` without `Ctrl w`, stops after a 1 s pause or any other key |
 | `<leader>to` / `tx` / `tn` / `tp` | New / close / next / previous tab |
+| `<leader>t1` … `t9` / `tf` / `tO` | Go to tab N / current buffer in a new tab / close all other tabs |
+| `<leader>t<` / `t>` | Move the current tab left / right |
 | `<leader>nh` | Clear search highlight |
 
 ### Editing
@@ -50,6 +54,7 @@ Leader is `Space`, local leader is `,`.
 | Key | What |
 | --- | --- |
 | `gd` | Go to definition |
+| `gD` / `gs` | Go to definition in a new tab / in a right split |
 | `K` | Docs for the symbol under the cursor |
 | `grr` | References (or `<leader>xr` for a list) |
 | `gri` | Go to implementation |
