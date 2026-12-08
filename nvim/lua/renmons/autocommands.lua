@@ -109,22 +109,20 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 	callback = set_cursor_highlights,
 })
 
--- Reload files changed outside nvim (git, Claude Code). Needs focus-events in tmux.conf.
-vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "TermClose", "TermLeave" }, {
+-- Reload files changed outside nvim (git, another agent, ...). One handler for
+-- focus changes and idle time; needs focus-events in tmux.conf.
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHoldI", "TermClose", "TermLeave" }, {
 	group = vim.api.nvim_create_augroup("ReloadChangedFiles", { clear = true }),
 	callback = function()
-		if vim.o.buftype ~= "nofile" and vim.fn.getcmdwintype() == "" then
+		if vim.o.buftype ~= "nofile" and vim.fn.mode() ~= "c" and vim.fn.getcmdwintype() == "" then
 			vim.cmd("checktime")
 		end
 	end,
 })
 
--- Datei neu laden, wenn sie außerhalb von Neovim geändert wurde
-vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold" }, {
-	group = vim.api.nvim_create_augroup("AutoReload", { clear = true }),
+vim.api.nvim_create_autocmd("FileChangedShellPost", {
+	group = vim.api.nvim_create_augroup("ReloadNotify", { clear = true }),
 	callback = function()
-		if vim.fn.mode() ~= "c" then
-			vim.cmd("checktime")
-		end
+		vim.notify("Reloaded: " .. vim.fn.expand("<afile>"), vim.log.levels.WARN)
 	end,
 })

@@ -112,7 +112,28 @@ return {
 						vim.keymap.set("n", keys, func, { buffer = args.buf, desc = "LSP: " .. desc })
 					end
 
+					-- open the definition with `open_cmd` (e.g. "tabedit", "rightbelow vsplit"); several results go to the quickfix list
+					local function definition_in(open_cmd)
+						return function()
+							vim.lsp.buf.definition({
+								on_list = function(opts)
+									if #opts.items == 1 then
+										local item = opts.items[1]
+										vim.cmd(open_cmd .. " " .. vim.fn.fnameescape(item.filename))
+										vim.api.nvim_win_set_cursor(0, { item.lnum, item.col - 1 })
+										vim.cmd("normal! zz")
+									else
+										vim.fn.setqflist({}, " ", opts)
+										vim.cmd("copen")
+									end
+								end,
+							})
+						end
+					end
+
 					map("gd", vim.lsp.buf.definition, "Goto definition")
+					map("gD", definition_in("tabedit"), "Goto definition in new tab")
+					map("gs", definition_in("rightbelow vsplit"), "Goto definition in right split")
 					map("<leader>rn", vim.lsp.buf.rename, "Rename")
 					map("<leader>ca", vim.lsp.buf.code_action, "Code action")
 

@@ -35,6 +35,7 @@ return {
 			options = {
 				theme = theme,
 				globalstatus = true, -- one statusline for all splits
+				icons_enabled = vim.g.have_nerd_font, -- diagnostic icons as ASCII without a Nerd Font
 				component_separators = { left = "", right = "" },
 				section_separators = { left = "", right = "" },
 			},

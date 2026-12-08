@@ -35,7 +35,7 @@ local function get_spelling_context(radius)
 
 	local line = vim.api.nvim_buf_get_lines(0, row - 1, row, false)[1] or ""
 
-	-- col ist 0-basiert, string.sub dagegen 1-basiert
+	-- col is 0-based, string.sub is 1-based
 	local cursor_col = col + 1
 
 	local start_col = math.max(1, cursor_col - radius)

@@ -31,8 +31,8 @@ Then:
 
 - Open Ghostty: it starts zsh, which starts tmux. Only Ghostty and Alacritty do that; terminals
   inside IDEs or app panels stay a plain zsh.
-- `install.sh` already installs the nvim plugins and every Mason package (language servers,
-  formatters, debuggers). Treesitter compiles its parsers the first time you open a file.
+- `install.sh` installs the nvim plugins, every Treesitter parser from `nvim/lua/renmons/lazy/treesitter.lua`'s
+  list (see the `TSInstall` line) and every Mason package (language servers, formatters, debuggers).
 - Dev boxes (`prefix D` in tmux) need Tailscale, `Host homeserver` (or `DEV_HOST` in `~/.zshenv`)
   in `~/.ssh/config`, and `~/bin/dev` from the server, which isn't in this repo. `install.sh`
   fetches it when the server is reachable; otherwise set those up and run it again. Until then
@@ -43,6 +43,10 @@ Then:
 
 - New brew package you want everywhere: add it to `Brewfile`.
 - After `:Lazy update`, commit `nvim/lazy-lock.json` so the other machine gets the same versions.
+- Neovim itself is pinned with `brew pin neovim` (`install.sh` does this), so `brew upgrade`
+  cannot move it by accident and `lazy-lock.json` stays meaningful. Update on purpose:
+  `brew unpin neovim && brew upgrade neovim && brew pin neovim`, then `:Lazy update` and
+  commit the new lockfile.
 
 ## Machine-specific config
 
@@ -55,3 +59,17 @@ The repo holds only what every Mac shares. Work tools, company tokens and secret
 | `~/.config/sesh/local.toml` | the project switcher (`prefix F` adds projects there) |
 
 All of them are optional; without them you get the plain shared setup.
+
+## Project-local nvim settings
+
+`nvim` runs with `exrc` enabled: a `.nvim.lua` (or `.nvimrc`) in a project root is loaded for
+that project. Neovim asks once per file before running it and remembers the answer in the shada
+file. Useful for running clangd in a container or pinning a JDK per repository.
+
+## Nerd Fonts
+
+The nvim config uses Nerd Font glyphs (file tree, completion kinds, which-key, markdown).
+On a machine without a patched font set `NVIM_NERD_FONT=0` (or `LC_NERD_FONT=0`): the tree,
+completion, which-key, lualine, todo signs and markdown rendering fall back to ASCII.
+Clipboard is only wired to the system clipboard when one is reachable (local Mac, X11 or
+Wayland), so yanks in a bare SSH or container session do not fail.

@@ -19,6 +19,12 @@ fi
 eval "$(/opt/homebrew/bin/brew shellenv)"
 brew bundle --file "$CONFIG_DIR/Brewfile"
 
+# Neovim is pinned so a routine `brew upgrade` cannot move it silently; the
+# plugin lockfile is tested against one version. Update on purpose:
+#   brew unpin neovim && brew upgrade neovim && brew pin neovim
+# then `:Lazy update` and commit nvim/lazy-lock.json.
+brew pin neovim
+
 # zsh: ~/.zshrc -> repo copy (existing file is backed up)
 if [ -e "$HOME/.zshrc" ] && [ ! -L "$HOME/.zshrc" ]; then
   mv "$HOME/.zshrc" "$HOME/.zshrc.backup.$(date +%Y%m%d%H%M%S)"
@@ -33,6 +39,8 @@ fi
 
 # nvim plugins at the versions pinned in lazy-lock.json, then every Mason package (mason.lua)
 nvim --headless "+Lazy! restore" +qa
+echo "Installing treesitter parsers..."
+nvim --headless "+TSInstall c lua vim vimdoc query python rust javascript typescript tsx html graphql bash json yaml toml java dockerfile hcl terraform markdown markdown_inline latex elixir" +qa
 echo "Installing language servers, formatters and debuggers (takes a few minutes)..."
 nvim --headless "+MasonToolsInstallSync" +qa
 

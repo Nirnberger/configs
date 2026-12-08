@@ -2,6 +2,7 @@ return {
 	"VVoruganti/today.nvim",
 	cmd = { "Today" },
 	opts = {
-		local_root = vim.fn.expand("~/Documents/jornal"), -- existing notes live here
+		-- override with NVIM_JOURNAL when the notes live elsewhere
+		local_root = vim.env.NVIM_JOURNAL or vim.fn.expand("~/Documents/jornal"),
 	},
 }

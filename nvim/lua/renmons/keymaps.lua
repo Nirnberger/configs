@@ -53,12 +53,41 @@ map("n", "<leader>tx", "<cmd>tabclose<CR>", { desc = "Close current tab" })
 map("n", "<leader>tn", "<cmd>tabnext<CR>", { desc = "Next tab" })
 map("n", "<leader>tp", "<cmd>tabprevious<CR>", { desc = "Previous tab" })
 map("n", "<leader>tf", "<cmd>tabnew %<CR>", { desc = "Open current buffer in new tab" })
+map("n", "<leader>tO", "<cmd>tabonly<CR>", { desc = "Close all other tabs" })
+map("n", "<leader>t<", "<cmd>-tabmove<CR>", { desc = "Move tab left" })
+map("n", "<leader>t>", "<cmd>+tabmove<CR>", { desc = "Move tab right" })
+for i = 1, 9 do
+	map("n", "<leader>t" .. i, "<cmd>tabnext " .. i .. "<CR>", { desc = "Go to tab " .. i })
+end
+
+-- Tab bar (only shown with 2+ tabs): "1 Foo.java ●" per tab, clickable
+function _G.renmons_tabline()
+	local s = ""
+	for i = 1, vim.fn.tabpagenr("$") do
+		local win = vim.fn.tabpagewinnr(i)
+		local buf = vim.fn.tabpagebuflist(i)[win]
+		local name = vim.fn.fnamemodify(vim.fn.bufname(buf), ":t")
+		if name == "" then
+			name = "[No Name]"
+		end
+		-- a raw % starts a tabline item, and long names push the bar apart
+		name = name:gsub("%%", "%%%%")
+		if vim.fn.strdisplaywidth(name) > 24 then
+			name = vim.fn.strcharpart(name, 0, 23) .. "…"
+		end
+		local modified = vim.bo[buf].modified and " ●" or ""
+		local hl = i == vim.fn.tabpagenr() and "%#TabLineSel#" or "%#TabLine#"
+		s = s .. hl .. "%" .. i .. "T " .. i .. " " .. name .. modified .. " "
+	end
+	return s .. "%#TabLineFill#%T"
+end
+vim.o.showtabline = 1
+vim.o.tabline = "%!v:lua.renmons_tabline()"
 
 -- Buffers
 map("n", "<leader>bn", "<cmd>bnext<CR>", { desc = "Next buffer" })
 map("n", "<leader>bp", "<cmd>bprevious<CR>", { desc = "Previous buffer" })
 
--- Safer buffer delete: deletes buffer but tries not to destroy window layout
 -- Safer buffer delete: keeps window layout, skips special buffers, asks about unsaved changes
 map("n", "<leader>bd", function()
 	local buf = vim.api.nvim_get_current_buf()
@@ -110,6 +139,12 @@ map("n", "<leader>nh", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" 
 
 -- Telescope
 map("n", "<leader>ff", "<cmd>Telescope find_files theme=dropdown<CR>", { desc = "Find files" })
+map(
+	"n",
+	"<leader>fF",
+	"<cmd>Telescope find_files theme=dropdown no_ignore=true hidden=true<CR>",
+	{ desc = "Find files (incl. ignored, e.g. node_modules)" }
+)
 map("n", "<leader>fg", "<cmd>Telescope live_grep<CR>", { desc = "Live grep" })
 map("n", "<leader>fb", "<cmd>Telescope buffers<CR>", { desc = "Buffers" })
 map("n", "<leader>fr", "<cmd>Telescope oldfiles<CR>", { desc = "Recent files" })

@@ -3,10 +3,41 @@
 -- Mason installs jdtls, java-debug-adapter and java-test (mason.lua).
 local mason = vim.env.MASON or (vim.fn.stdpath("data") .. "/mason")
 
--- brew JDKs (native arm64). jdtls itself needs a recent Java (25+ since late 2026),
--- so it runs on the latest openjdk; projects build against 21 unless their pom/gradle says otherwise.
-local jdk_latest = "/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home"
-local jdk21 = "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
+-- Major version from <jdk>/release (`JAVA_VERSION="21.0.1"`).
+local function jdk_major(path)
+	local file = io.open(path .. "/release", "r")
+	if not file then
+		return nil
+	end
+	local content = file:read("*a")
+	file:close()
+	local major = content:match('JAVA_VERSION="(%d+)')
+	return major and tonumber(major)
+end
+
+-- JAVA_HOME first, then the usual Homebrew / Linux locations.
+local function jdk_home(major)
+	local candidates = {}
+	if major then
+		table.insert(candidates, "/opt/homebrew/opt/openjdk@" .. major .. "/libexec/openjdk.jdk/Contents/Home")
+		table.insert(candidates, "/usr/lib/jvm/java-" .. major .. "-openjdk")
+	else
+		table.insert(candidates, "/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home")
+	end
+	if vim.env.JAVA_HOME and (major == nil or jdk_major(vim.env.JAVA_HOME) == major) then
+		table.insert(candidates, 1, vim.env.JAVA_HOME)
+	end
+	for _, path in ipairs(candidates) do
+		if vim.uv.fs_stat(path) then
+			return path
+		end
+	end
+end
+
+-- jdtls needs a recent JDK (25+ since late 2026), so it runs on the latest one;
+-- projects build against 21 unless their pom/gradle says otherwise.
+local jdk_latest = jdk_home(nil)
+local jdk21 = jdk_home(21)
 
 local function bundles()
 	local jars = vim.fn.glob(
@@ -62,14 +93,12 @@ local function start()
 		.. vim.fn.sha256(root):sub(1, 8)
 
 	local runtimes = {}
-	if vim.uv.fs_stat(jdk21) then
+	if jdk21 then
 		table.insert(runtimes, { name = "JavaSE-21", path = jdk21, default = true })
 	end
-	if vim.uv.fs_stat(jdk_latest) then
-		local version = vim.fn.fnamemodify(vim.fn.resolve("/opt/homebrew/opt/openjdk"), ":t"):match("^(%d+)")
-		if version then
-			table.insert(runtimes, { name = "JavaSE-" .. version, path = jdk_latest })
-		end
+	local latest_major = jdk_latest and jdk_major(jdk_latest)
+	if jdk_latest and latest_major and jdk_latest ~= jdk21 then
+		table.insert(runtimes, { name = "JavaSE-" .. latest_major, path = jdk_latest })
 	end
 
 	local extended = vim.deepcopy(jdtls.extendedClientCapabilities)
@@ -91,7 +120,7 @@ local function start()
 			"-data",
 			workspace,
 		},
-		cmd_env = vim.uv.fs_stat(jdk_latest) and { JAVA_HOME = jdk_latest } or nil,
+		cmd_env = jdk_latest and { JAVA_HOME = jdk_latest } or nil,
 		root_dir = root,
 		capabilities = require("cmp_nvim_lsp").default_capabilities(),
 		init_options = { bundles = bundles(), extendedClientCapabilities = extended },

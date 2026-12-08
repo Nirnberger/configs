@@ -1,3 +1,5 @@
+local nerd = vim.g.have_nerd_font
+
 return {
 	"nvim-tree/nvim-tree.lua",
 	dependencies = { "nvim-tree/nvim-web-devicons" },
@@ -9,6 +11,22 @@ return {
 		{ "<leader>nt", "<cmd>NvimTreeToggle<CR>", desc = "Toggle file tree" },
 	},
 	opts = {
+		renderer = {
+			icons = {
+				-- file/folder glyphs are Nerd Font only; git and modified marks
+				-- (✗ ✓ ➜ ★) are plain Unicode and stay in both modes
+				show = {
+					file = nerd,
+					folder = nerd,
+					folder_arrow = nerd,
+					git = true,
+					modified = true,
+					hidden = nerd,
+					diagnostics = nerd,
+					bookmarks = nerd,
+				},
+			},
+		},
 		-- ~15% of the window width, at least 30 columns (laptop keeps 30, ultrawide grows)
 		view = {
 			preserve_window_proportions = true, -- tree keeps its width when other windows open / close

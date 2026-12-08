@@ -1,37 +1,10 @@
 return {
 	"nvim-treesitter/nvim-treesitter",
 	branch = "main",
-	lazy = false,
+	lazy = false, -- the FileType autocmd has to exist before the first buffer
 	build = ":TSUpdate",
 	config = function()
-		require("nvim-treesitter").install({
-			"c",
-			"lua",
-			"vim",
-			"vimdoc",
-			"query",
-			"python",
-			"rust",
-			"javascript",
-			"typescript",
-			"tsx",
-			"html",
-			"graphql",
-			"bash",
-			"json",
-			"yaml",
-			"toml",
-			"java",
-			"dockerfile",
-			"hcl",
-			"terraform",
-			"markdown",
-			"markdown_inline",
-			"latex", -- for inkmath's math detection (highlighting stays vimtex's, see below)
-			"elixir",
-		})
-
-		-- main no longer enables highlighting/indent for you
+		-- Parsers are installed by install.sh (:TSInstall ...), not on every start.
 		vim.api.nvim_create_autocmd("FileType", {
 			group = vim.api.nvim_create_augroup("UserTreesitter", { clear = true }),
 			callback = function(args)
