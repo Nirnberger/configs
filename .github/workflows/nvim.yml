@@ -13,7 +13,7 @@ jobs:
       # the repo *is* ~/.config, so nvim/ is found without copying anything
       XDG_CONFIG_HOME: ${{ github.workspace }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: rhysd/action-setup-vim@v1
         with:
@@ -21,7 +21,7 @@ jobs:
           version: stable
 
       - name: formatting
-        uses: JohnnyMorganz/stylua-action@v4
+        uses: JohnnyMorganz/stylua-action@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           version: latest
