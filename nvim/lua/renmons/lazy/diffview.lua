@@ -12,8 +12,8 @@ return {
 		{
 			"<leader>gx",
 			function()
-				local root = vim.trim(vim.fn.system({ "git", "rev-parse", "--show-toplevel" }))
-				if vim.v.shell_error ~= 0 then
+				local root = require("renmons.util").git_root()
+				if not root then
 					return vim.notify("Not in a git repo", vim.log.levels.WARN)
 				end
 				local files = vim.fn.systemlist({ "git", "-C", root, "diff", "--name-only", "--diff-filter=U" })

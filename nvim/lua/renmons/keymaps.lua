@@ -60,29 +60,7 @@ for i = 1, 9 do
 	map("n", "<leader>t" .. i, "<cmd>tabnext " .. i .. "<CR>", { desc = "Go to tab " .. i })
 end
 
--- Tab bar (only shown with 2+ tabs): "1 Foo.java ●" per tab, clickable
-function _G.renmons_tabline()
-	local s = ""
-	for i = 1, vim.fn.tabpagenr("$") do
-		local win = vim.fn.tabpagewinnr(i)
-		local buf = vim.fn.tabpagebuflist(i)[win]
-		local name = vim.fn.fnamemodify(vim.fn.bufname(buf), ":t")
-		if name == "" then
-			name = "[No Name]"
-		end
-		-- a raw % starts a tabline item, and long names push the bar apart
-		name = name:gsub("%%", "%%%%")
-		if vim.fn.strdisplaywidth(name) > 24 then
-			name = vim.fn.strcharpart(name, 0, 23) .. "…"
-		end
-		local modified = vim.bo[buf].modified and " ●" or ""
-		local hl = i == vim.fn.tabpagenr() and "%#TabLineSel#" or "%#TabLine#"
-		s = s .. hl .. "%" .. i .. "T " .. i .. " " .. name .. modified .. " "
-	end
-	return s .. "%#TabLineFill#%T"
-end
-vim.o.showtabline = 1
-vim.o.tabline = "%!v:lua.renmons_tabline()"
+-- Tab bar lives in ui.lua (two or more tabs: "1 Foo.java ●", clickable)
 
 -- Buffers
 map("n", "<leader>bn", "<cmd>bnext<CR>", { desc = "Next buffer" })
@@ -231,18 +209,5 @@ vim.keymap.set({ "n", "x" }, "k", move_up, {
 })
 
 map("n", "<leader>ud", function()
-	if vim.diagnostic.config().virtual_lines then
-		-- back to short messages at the end of the line
-		vim.diagnostic.config({
-			virtual_lines = false,
-			virtual_text = { spacing = 4, source = "if_many", prefix = "●" },
-		})
-		vim.notify("Diagnostics: inline")
-	else
-		vim.diagnostic.config({
-			virtual_lines = { current_line = true },
-			virtual_text = false,
-		})
-		vim.notify("Diagnostics: lines below")
-	end
+	require("renmons.diagnostics").toggle()
 end, { desc = "Toggle diagnostic display" })

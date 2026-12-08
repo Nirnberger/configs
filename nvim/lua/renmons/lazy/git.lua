@@ -5,9 +5,7 @@ return {
 		opts = {
 			on_attach = function(buf)
 				local gs = require("gitsigns")
-				local map = function(mode, keys, func, desc)
-					vim.keymap.set(mode, keys, func, { buffer = buf, desc = "Git: " .. desc })
-				end
+				local map = require("renmons.util").mapper("Git", { buffer = buf })
 
 				map("n", "]h", function()
 					gs.nav_hunk("next")

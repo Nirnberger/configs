@@ -1,7 +1,7 @@
 -- Java via nvim-jdtls (not vim.lsp.enable): jdtls needs a workspace dir per project,
 -- lombok and the debug/test bundles, which plain lspconfig doesn't set up.
 -- Mason installs jdtls, java-debug-adapter and java-test (mason.lua).
-local mason = vim.env.MASON or (vim.fn.stdpath("data") .. "/mason")
+local mason = require("renmons.util").mason_path()
 
 -- Major version from <jdk>/release (`JAVA_VERSION="21.0.1"`).
 local function jdk_major(path)
@@ -57,9 +57,7 @@ end
 
 local function on_attach(_, buf)
 	local jdtls = require("jdtls")
-	local map = function(mode, keys, func, desc)
-		vim.keymap.set(mode, keys, func, { buffer = buf, desc = "Java: " .. desc })
-	end
+	local map = require("renmons.util").mapper("Java", { buffer = buf })
 
 	map("n", "<leader>jo", jdtls.organize_imports, "Organize imports")
 	map({ "n", "v" }, "<leader>jv", function()

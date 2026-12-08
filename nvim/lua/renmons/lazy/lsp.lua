@@ -19,15 +19,7 @@ return {
 			"b0o/SchemaStore.nvim", -- JSON/YAML schemas (package.json, tsconfig, CloudFormation, GH Actions, ...)
 		},
 		config = function()
-			vim.diagnostic.config({
-				underline = true,
-				update_in_insert = false,
-				virtual_text = false,
-				virtual_lines = { current_line = true }, -- full message below the cursor line
-				severity_sort = true,
-				float = { border = "rounded", source = true },
-			})
-
+			-- diagnostic display (setup + <leader>ud) lives in lua/renmons/diagnostics.lua
 			vim.lsp.config("*", {
 				capabilities = require("cmp_nvim_lsp").default_capabilities(),
 			})

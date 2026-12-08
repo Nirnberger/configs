@@ -1,7 +1,7 @@
 -- Debugger: one set of <leader>d keys for every language.
 -- Adapters come from Mason (mason.lua): js-debug-adapter, debugpy, codelldb.
 -- Java registers its adapter + main-class configs itself (java.lua, jdtls.setup_dap).
-local mason = vim.env.MASON or (vim.fn.stdpath("data") .. "/mason")
+local mason = require("renmons.util").mason_path()
 
 local function setup_js(dap)
 	-- vscode-js-debug; neotest-jest/vitest debug through the same "pwa-node" adapter

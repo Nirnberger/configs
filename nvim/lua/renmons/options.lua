@@ -48,7 +48,7 @@ vim.opt.splitbelow = true
 vim.opt.inccommand = "split" -- live preview of :s
 vim.opt.confirm = true -- ask instead of failing on :q with unsaved changes
 
--- guicursor + cursor colors: autocommands.lua
+-- guicursor + cursor colors: ui.lua
 
 -- no plugins need these hosts; silences their :checkhealth warnings
 vim.g.loaded_perl_provider = 0

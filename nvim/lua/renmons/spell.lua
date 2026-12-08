@@ -123,4 +123,29 @@ end
 
 M.fix_next = fix_next_spelling_mistake
 
+-- Text files get spell checking; the highlight follows the active colourscheme.
+function M.setup()
+	local group = vim.api.nvim_create_augroup("SpellSettings", { clear = true })
+
+	local function highlight()
+		vim.api.nvim_set_hl(0, "SpellBad", {
+			bg = require("renmons.ui").palette().diff_delete,
+			bold = true,
+			underline = false,
+			nocombine = true,
+		})
+	end
+
+	highlight()
+	vim.api.nvim_create_autocmd("ColorScheme", { group = group, callback = highlight })
+	vim.api.nvim_create_autocmd("FileType", {
+		group = group,
+		pattern = { "markdown", "tex", "latex", "text", "gitcommit" },
+		callback = function()
+			vim.opt_local.spell = true
+			vim.opt_local.spelllang = { "en_us", "de_de" }
+		end,
+	})
+end
+
 return M

@@ -39,8 +39,24 @@ Then:
   `prefix D` only shows what's missing.
 - tmux installs its plugins on first start. Later, `prefix + I` re-installs and `prefix + U` updates them. The prefix is `Ctrl+Space`.
 
-## Keeping it in sync
+## nvim layout
 
+`nvim/init.lua` only loads `lua/renmons`, split by concern:
+
+| File | What |
+| --- | --- |
+| `init.lua` | entry point: loads the modules below, then `~/.config/nvim-local/*.lua` |
+| `options.lua` | every `vim.opt` / `vim.g` (leader, editing, clipboard, `exrc`, Nerd Font flag) |
+| `keymaps.lua` | global keymaps only |
+| `ui.lua` | tab bar, mode cursor, highlights derived from the active colourscheme |
+| `spell.lua` | spell checking for text filetypes and the `<leader>zz` walk-through |
+| `diagnostics.lua` | diagnostic display setup and the `<leader>ud` toggle |
+| `util.lua` | small helpers shared by the modules and plugin specs |
+| `autocmds.lua` | trailing whitespace, reload files changed outside nvim |
+| `lazy_init.lua` | lazy.nvim bootstrap and pinning |
+| `lazy/*.lua` | one file per plugin: spec, opts, keys |
+
+## Keeping it in sync
 - New brew package you want everywhere: add it to `Brewfile`.
 - After `:Lazy update`, commit `nvim/lazy-lock.json` so the other machine gets the same versions.
 - Neovim itself is pinned with `brew pin neovim` (`install.sh` does this), so `brew upgrade`
