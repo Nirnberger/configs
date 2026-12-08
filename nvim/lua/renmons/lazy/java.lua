@@ -120,7 +120,6 @@ local function start()
 		},
 		cmd_env = jdk_latest and { JAVA_HOME = jdk_latest } or nil,
 		root_dir = root,
-		capabilities = require("cmp_nvim_lsp").default_capabilities(),
 		init_options = { bundles = bundles(), extendedClientCapabilities = extended },
 		settings = {
 			java = {
@@ -158,7 +157,6 @@ return {
 	ft = "java",
 	dependencies = {
 		"mfussenegger/nvim-dap", -- <leader>jt / jT run tests through it
-		"hrsh7th/cmp-nvim-lsp",
 	},
 	config = function()
 		vim.api.nvim_create_autocmd("FileType", {

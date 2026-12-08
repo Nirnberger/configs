@@ -91,6 +91,8 @@ nvim "+checkhealth renmons"
 ## Keeping it in sync
 - New brew package you want everywhere: add it to `Brewfile`.
 - After `:Lazy update`, commit `nvim/lazy-lock.json` so the other machine gets the same versions.
+- `blink.cmp` follows the v1 tags (`version = "1.*"`) because v2 is still in development; the
+  lockfile still pins the exact commit.
 - Neovim itself is pinned with `brew pin neovim` (`install.sh` does this), so `brew upgrade`
   cannot move it by accident and `lazy-lock.json` stays meaningful. Update on purpose:
   `brew unpin neovim && brew upgrade neovim && brew pin neovim`, then `:Lazy update` and

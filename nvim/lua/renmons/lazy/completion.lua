@@ -1,89 +1,98 @@
--- Completion menu (nvim-cmp) and snippets (vsnip + friendly-snippets)
+-- Completion menu (blink.cmp) and snippets (friendly-snippets, expanded with vim.snippet)
+
+-- Plain letters instead of Nerd Font glyphs when the terminal has none.
+local plain_icons = {
+	Text = "T",
+	Method = "M",
+	Function = "F",
+	Constructor = "C",
+	Field = "f",
+	Variable = "v",
+	Property = "p",
+	Class = "c",
+	Interface = "I",
+	Struct = "S",
+	Module = "m",
+	Unit = "u",
+	Value = "V",
+	Enum = "E",
+	EnumMember = "M",
+	Keyword = "K",
+	Constant = "C",
+	Snippet = "s",
+	Color = "#",
+	File = "f",
+	Reference = "r",
+	Folder = "d",
+	Event = "e",
+	Operator = "o",
+	TypeParameter = "t",
+}
+
 return {
 	{
-		"hrsh7th/nvim-cmp",
+		"saghen/blink.cmp",
+		-- v2 is still in development; the v1 tag also ships a prebuilt fuzzy binary
+		version = "1.*",
 		event = { "InsertEnter", "CmdlineEnter" }, -- cmdline completion works immediately
-		dependencies = {
-			"hrsh7th/cmp-nvim-lsp",
-			"hrsh7th/cmp-buffer",
-			"hrsh7th/cmp-path",
-			"hrsh7th/cmp-cmdline",
-			"hrsh7th/cmp-vsnip", -- the missing bridge between vsnip and cmp
-			"hrsh7th/vim-vsnip",
-		},
-		config = function()
-			local cmp = require("cmp")
-
-			local function feedkey(key)
-				vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(key, true, true, true), "", true)
-			end
-
-			cmp.setup({
-				snippet = {
-					expand = function(args)
-						vim.fn["vsnip#anonymous"](args.body)
+		dependencies = { "rafamadriz/friendly-snippets" },
+		opts = {
+			keymap = {
+				preset = "default", -- C-space, C-e, C-y, C-p/C-n, C-b/C-f, Up/Down
+				["<CR>"] = { "accept", "fallback" }, -- no selection: plain newline
+				["<C-j>"] = { "select_next", "fallback" },
+				["<C-k>"] = { "select_prev", "fallback" },
+				-- Tab: next menu item, otherwise expand/jump a snippet, otherwise Tab
+				["<Tab>"] = {
+					function(cmp)
+						if cmp.is_menu_visible() then
+							cmp.select_next()
+							return true
+						end
 					end,
+					"snippet_forward",
+					"fallback",
 				},
-				mapping = cmp.mapping.preset.insert({
-					["<C-b>"] = cmp.mapping.scroll_docs(-4),
-					["<C-f>"] = cmp.mapping.scroll_docs(4),
-					["<C-Space>"] = cmp.mapping.complete(),
-					["<C-e>"] = cmp.mapping.abort(),
-					["<CR>"] = cmp.mapping.confirm({ select = false }),
-					["<C-j>"] = cmp.mapping.select_next_item(),
-					["<C-k>"] = cmp.mapping.select_prev_item(),
-
-					-- Tab: next menu item, otherwise expand/jump snippet, otherwise normal Tab
-					["<Tab>"] = cmp.mapping(function(fallback)
-						if cmp.visible() then
-							cmp.select_next_item()
-						elseif vim.fn["vsnip#available"](1) == 1 then
-							feedkey("<Plug>(vsnip-expand-or-jump)")
-						else
-							fallback()
+				["<S-Tab>"] = {
+					function(cmp)
+						if cmp.is_menu_visible() then
+							cmp.select_prev()
+							return true
 						end
-					end, { "i", "s" }),
-
-					-- Shift-Tab: previous menu item, otherwise jump back in snippet
-					["<S-Tab>"] = cmp.mapping(function(fallback)
-						if cmp.visible() then
-							cmp.select_prev_item()
-						elseif vim.fn["vsnip#jumpable"](-1) == 1 then
-							feedkey("<Plug>(vsnip-jump-prev)")
-						else
-							fallback()
-						end
-					end, { "i", "s" }),
-				}),
-				sources = cmp.config.sources({
-					{ name = "lazydev", group_index = 0 },
-					{ name = "nvim_lsp" },
-					{ name = "vsnip" },
-				}, {
-					{ name = "buffer" },
-					{ name = "path" },
-				}),
-			})
-
-			cmp.setup.cmdline({ "/", "?" }, {
-				mapping = cmp.mapping.preset.cmdline(),
-				sources = { { name = "buffer" } },
-			})
-
-			cmp.setup.cmdline(":", {
-				mapping = cmp.mapping.preset.cmdline(),
-				sources = cmp.config.sources({ { name = "path" } }, { { name = "cmdline" } }),
-				matching = { disallow_symbol_nonprefix_matching = false },
-			})
-		end,
-	},
-
-	{
-		"hrsh7th/vim-vsnip",
-		lazy = true, -- loaded with nvim-cmp on the first InsertEnter
-		dependencies = {
-			"hrsh7th/vim-vsnip-integ",
-			"rafamadriz/friendly-snippets",
+					end,
+					"snippet_backward",
+					"fallback",
+				},
+			},
+			appearance = {
+				nerd_font_variant = "mono",
+				kind_icons = (not vim.g.have_nerd_font) and plain_icons or nil,
+			},
+			completion = {
+				-- nothing preselected: Enter only accepts an item you picked
+				list = { selection = { preselect = false } },
+				documentation = {
+					auto_show = true,
+					auto_show_delay_ms = 200,
+					window = { border = "rounded" },
+				},
+				menu = { border = "rounded" },
+			},
+			signature = {
+				enabled = true,
+				window = { border = "rounded" },
+			},
+			sources = {
+				default = { "lazydev", "lsp", "path", "snippets", "buffer" },
+				providers = {
+					lazydev = {
+						name = "LazyDev",
+						module = "lazydev.integrations.blink",
+						score_offset = 100, -- above lua_ls so `require` modules come first
+					},
+				},
+			},
 		},
+		opts_extend = { "sources.default" },
 	},
 }

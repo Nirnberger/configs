@@ -39,6 +39,10 @@ fi
 
 # nvim plugins at the versions pinned in lazy-lock.json, then every Mason package (mason.lua)
 nvim --headless "+Lazy! restore" +qa
+# blink.cmp downloads its prebuilt fuzzy binary on the first setup; do it now instead of
+# on the first insert. Without a network it falls back to the (slower) Lua matcher.
+nvim --headless "+lua require('lazy').load({ plugins = { 'blink.cmp' } })" \
+  "+lua vim.wait(60000, function() return package.loaded['blink.cmp.completion'] ~= nil end)" +qa
 echo "Installing treesitter parsers..."
 nvim --headless "+TSInstall c lua vim vimdoc query python rust javascript typescript tsx html graphql bash json yaml toml java dockerfile hcl terraform markdown markdown_inline latex elixir" +qa
 echo "Installing language servers, formatters and debuggers (takes a few minutes)..."

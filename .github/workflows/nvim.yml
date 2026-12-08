@@ -34,3 +34,10 @@ jobs:
 
       - name: spell unit checks
         run: nvim --headless --clean -l nvim/tests/spell.lua
+
+      - name: completion plugin sets up
+        run: |
+          nvim --headless \
+            "+lua require('lazy').load({ plugins = { 'blink.cmp' } })" \
+            "+lua vim.wait(60000, function() return package.loaded['blink.cmp.completion'] ~= nil end)" \
+            "+lua assert(package.loaded['blink.cmp.completion'], 'blink.cmp did not finish setup')" +qa

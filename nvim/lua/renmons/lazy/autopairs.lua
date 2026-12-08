@@ -1,6 +1,6 @@
 return {
 	"windwp/nvim-autopairs",
-	event = "VeryLazy", -- load before cmp, same reason as before
+	event = "VeryLazy", -- load before blink.cmp, same reason as before
 	opts = {
 		check_ts = true, -- use treesitter to check where the cursor is
 		-- no auto-pairing while the cursor is inside these node types

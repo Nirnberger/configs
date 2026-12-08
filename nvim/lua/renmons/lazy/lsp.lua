@@ -15,15 +15,11 @@ return {
 		dependencies = {
 			"mason-org/mason.nvim",
 			"mason-org/mason-lspconfig.nvim",
-			"hrsh7th/cmp-nvim-lsp",
 			"b0o/SchemaStore.nvim", -- JSON/YAML schemas (package.json, tsconfig, CloudFormation, GH Actions, ...)
 		},
+		-- Neovim 0.11+ sends its own LSP capabilities (snippets included), no cmp helper needed.
+		-- Diagnostic display (setup + <leader>ud) lives in lua/renmons/diagnostics.lua.
 		config = function()
-			-- diagnostic display (setup + <leader>ud) lives in lua/renmons/diagnostics.lua
-			vim.lsp.config("*", {
-				capabilities = require("cmp_nvim_lsp").default_capabilities(),
-			})
-
 			vim.lsp.config("lua_ls", {
 				settings = {
 					Lua = {
