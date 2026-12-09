@@ -22,15 +22,47 @@ local function truncate(s, max)
 	return vim.fn.strcharpart(s, 0, max - 1) .. "…"
 end
 
--- Human name for a commit: HEAD~n on the first-parent line, else the nearest ref (name-rev).
+-- Branches, remote branches and tags pointing exactly at sha (not origin/HEAD).
+local function refs_at(top, sha)
+	local key = top .. "\0refs"
+	if not cache[key] then
+		cache[key] = {}
+		-- %(*objectname): the commit an annotated tag points to
+		local format = "%(if)%(*objectname)%(then)%(*objectname)%(else)%(objectname)%(end) %(refname) %(refname:short)"
+		local out = git(top, { "for-each-ref", "--format=" .. format, "refs/heads", "refs/remotes", "refs/tags" }) or ""
+		for line in out:gmatch("[^\n]+") do
+			local obj, full, short = line:match("^(%x+) (%S+) (%S+)$")
+			if obj and not full:match("^refs/remotes/.*/HEAD$") then
+				cache[key][obj] = cache[key][obj] or {}
+				table.insert(cache[key][obj], short)
+			end
+		end
+	end
+	return cache[key][sha] or {}
+end
+
+-- Human name for a commit: HEAD~n on the first-parent line and/or the refs pointing at it
+-- ("HEAD (main)", "origin/feature", "HEAD~2"), else the nearest ref (name-rev, "main~3").
 local function ref_name(top, sha)
 	local key = top .. "\0first-parents"
 	cache[key] = cache[key]
 		or vim.split(git(top, { "rev-list", "--first-parent", "--max-count=100", "HEAD" }) or "", "\n")
+	local pos
 	for i, c in ipairs(cache[key]) do
 		if c == sha then
-			return i == 1 and "HEAD" or ("HEAD~" .. (i - 1))
+			pos = i == 1 and "HEAD" or ("HEAD~" .. (i - 1))
+			break
 		end
+	end
+	local refs = refs_at(top, sha)
+	if #refs > 3 then
+		refs = { refs[1], refs[2], refs[3], "…" }
+	end
+	refs = table.concat(refs, ", ")
+	if pos then
+		return refs == "" and pos or (pos .. " (" .. refs .. ")")
+	elseif refs ~= "" then
+		return refs
 	end
 	local name = git(top, { "name-rev", "--name-only", "--no-undefined", sha })
 	return name and (name:gsub("^remotes/", ""):gsub("^tags/", ""):gsub("%^0$", ""))
@@ -43,13 +75,14 @@ local function describe_commit(top, sha)
 	end
 	local key = top .. "\0" .. sha
 	if not cache[key] then
-		local log = git(top, { "log", "-1", "--format=%h%x00%s", sha }) or ""
-		local short, subject = log:match("^(%x+)%z(.*)$")
+		-- %H: an annotated tag's rev is the tag object; name the commit it points to
+		local log = git(top, { "log", "-1", "--format=%H%x00%h%x00%s", sha }) or ""
+		local full, short, subject = log:match("^(%x+)%z(%x+)%z(.*)$")
 		local desc = short or sha:sub(1, 7)
 		if subject and subject ~= "" then
 			desc = desc .. ' "' .. truncate(subject, SUBJECT_MAX) .. '"'
 		end
-		local name = ref_name(top, sha)
+		local name = ref_name(top, full or sha)
 		cache[key] = name and (name .. " · " .. desc) or desc
 	end
 	return cache[key]
@@ -92,6 +125,10 @@ local function winbar_for(view, file, symbol)
 			tag, group = "NEW ▶", "New"
 		end
 		what = describe_rev(top, file.rev)
+		local note = view.renmons_note and view.renmons_note[symbol]
+		if note then
+			what = note .. " · " .. what
+		end
 	end
 
 	if file.nulled then
@@ -194,7 +231,34 @@ return {
 	keys = {
 		{ "<leader>gdd", toggle_working_tree, desc = "Diffview: working tree changes (toggle)" },
 		{ "<leader>gdc", "<cmd>DiffviewOpen HEAD^!<cr>", desc = "Diffview: last commit" },
-		{ "<leader>gdm", "<cmd>DiffviewOpen origin/main...HEAD<cr>", desc = "Diffview: branch vs origin/main" },
+		{
+			"<leader>gdm",
+			function()
+				require("renmons.diff").open_since_merge_base("origin/main")
+			end,
+			desc = "Diffview: branch vs origin/main",
+		},
+		{
+			"<leader>gdb",
+			function()
+				require("renmons.diff").pick_branch()
+			end,
+			desc = "Diffview: pick a branch to compare",
+		},
+		{
+			"<leader>gdC",
+			function()
+				require("renmons.diff").pick_commit()
+			end,
+			desc = "Diffview: pick a commit",
+		},
+		{
+			"<leader>gdr",
+			function()
+				require("renmons.diff").pick_range()
+			end,
+			desc = "Diffview: pick two refs to compare",
+		},
 		{ "<leader>gdx", open_conflicts, desc = "Diffview: only files with merge conflicts" },
 		{ "<leader>gdh", "<cmd>DiffviewFileHistory %<cr>", desc = "Diffview: history of this file" },
 		{ "<leader>gdH", "<cmd>DiffviewFileHistory<cr>", desc = "Diffview: history of the repo / branch" },
@@ -227,8 +291,9 @@ return {
 			},
 			keymaps = keymaps(),
 			hooks = {
-				view_opened = function()
+				view_opened = function(view)
 					cache = {}
+					view.renmons_note = require("renmons.diff").take_note()
 				end,
 				-- Runs after diffview set its own winbar; replace it with the labelled one.
 				diff_buf_win_enter = function(_, winid, ctx)

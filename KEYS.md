@@ -104,13 +104,16 @@ A *hunk* is one block of changed lines; the coloured bar in the left column mark
 
 #### Diff (`<leader>gd`)
 
-Diffview opens side-by-side diffs in a new tab. Each window's top bar says which side it is: `◀ OLD` / `NEW ▶` with the revision (`Working tree`, `Index (staged)` or `HEAD~1 · a1b2c3d "subject"`); in a merge `OURS` / `THEIRS` / `BASE` / `RESULT`.
+Diffview opens side-by-side diffs in a new tab. Each window's top bar says which side it is: `◀ OLD` / `NEW ▶` with the revision (`Working tree`, `Index (staged)` or `HEAD~1 (origin/main) · a1b2c3d "subject"`: position, branches/tags on it, hash, subject); in a merge `OURS` / `THEIRS` / `BASE` / `RESULT`.
 
 | Key | What |
 | --- | --- |
 | `<leader>gdd` | All working tree changes; again closes the view |
 | `<leader>gdc` | The last commit (`HEAD^!`: `HEAD~1` vs `HEAD`) |
 | `<leader>gdm` | This branch vs `origin/main` (since the merge base) |
+| `<leader>gdb` | Pick a branch: `Enter` = this branch since the merge base with it, `Ctrl-d` = the branch tip vs the working tree |
+| `<leader>gdC` | Pick a commit and show it |
+| `<leader>gdr` | Pick two refs (branch, tag or commit): first the OLD side, then the NEW side |
 | `<leader>gdx` | Only the files with merge conflicts |
 | `<leader>gdh` / `gdH` | Commit history of this file / of the repo (Enter opens a commit's diff) |
 | `<leader>gdi` / `gdp` | This file only, in place: vs the staged version / vs `HEAD~1` |

@@ -75,7 +75,7 @@ check(#no_desc == 0, "<leader> maps without desc: " .. vim.inspect(no_desc))
 
 -- diff keys live under <leader>gd; the old flat ones are gone, and no <leader> map is a
 -- prefix of another (which-key would wait for a timeout before running the shorter one)
-for _, k in ipairs({ "dd", "dc", "dm", "dx", "dh", "dH" }) do
+for _, k in ipairs({ "dd", "dc", "dm", "dx", "dh", "dH", "db", "dC", "dr" }) do
 	check(vim.fn.maparg("<leader>g" .. k, "n") ~= "", "<leader>g" .. k .. " mapped")
 end
 for _, k in ipairs({ "v", "V", "c", "C", "m", "h", "H", "x", "d", "D" }) do
@@ -200,6 +200,7 @@ git("add", ".")
 git("commit", "-qm", "first")
 vim.fn.writefile({ "two" }, repo .. "/f.txt")
 git("commit", "-qam", "second 100%")
+git("tag", "-a", "v1", "-m", "v1", "HEAD~1")
 vim.cmd("DiffviewOpen -C=" .. vim.fn.fnameescape(repo) .. " HEAD^!")
 local function winbars()
 	local bars = {}
@@ -215,13 +216,26 @@ vim.wait(5000, function()
 end)
 local bars = winbars()
 check(
-	#bars == 2 and bars[1]:find("OLD", 1, true) and bars[1]:find('HEAD~1 · %x+ "first"'),
+	#bars == 2 and bars[1]:find("OLD", 1, true) and bars[1]:find('HEAD~1 %(v1%) · %x+ "first"'),
 	"old side: " .. vim.inspect(bars[1])
 )
 check(
-	#bars == 2 and bars[2]:find("NEW", 1, true) and bars[2]:find('HEAD · %x+ "second 100%%%%"'),
+	#bars == 2 and bars[2]:find("NEW", 1, true) and bars[2]:find('HEAD %([%w/]+%) · %x+ "second 100%%%%"'),
 	"new side: " .. vim.inspect(bars[2])
 )
+vim.cmd("DiffviewClose")
+
+-- the merge base of A...B is labelled as such (gdm, gdb)
+require("renmons.diff").open("-C=" .. vim.fn.fnameescape(repo) .. " v1...HEAD", { a = "merge base with v1" })
+vim.wait(5000, function()
+	return #winbars() == 2
+end)
+bars = winbars()
+check(
+	bars[1] and bars[1]:find("merge base with v1 · HEAD~1 (v1)", 1, true),
+	"merge base side: " .. vim.inspect(bars[1])
+)
+check(require("renmons.diff").take_note() == nil, "note is used by one view only")
 vim.cmd("DiffviewClose")
 vim.fn.delete(repo, "rf")
 
