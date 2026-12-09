@@ -106,7 +106,8 @@ nvim "+checkhealth renmons"
 
 ## Machine-specific config
 
-The repo holds only what every Mac shares. Work tools, company tokens and secrets live outside it:
+The repo holds only what every Mac shares. Work tools, company tokens, secrets and tools that are
+installed on one machine only (extra `PATH` entries, SDK env scripts) live outside it:
 
 | File | Loaded by |
 | --- | --- |

@@ -1,15 +1,9 @@
 typeset -U path PATH
 
 path=(
-  /opt/homebrew/opt/llvm@18/bin   # first: llvm clang wins over Apple clang
   /opt/homebrew/bin
   /opt/homebrew/sbin
   "$HOME/.local/bin"
-  "$HOME/.venv/bin"
-  /opt/homebrew/opt/john-jumbo/share/john
-  /opt/homebrew/opt/ccache/libexec
-  /Applications/aspectj/bin
-  /usr/local/go/bin
   $path
 )
 
@@ -20,8 +14,6 @@ if [ -d /opt/homebrew/opt/openjdk@21 ]; then
   export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
   path=("$JAVA_HOME/bin" $path)
 fi
-
-export CLASSPATH=$CLASSPATH:/Applications/aspectj/lib/*
 
 # History: /etc/zshrc caps SAVEHIST at 1000 (HISTFILESIZE is bash-only).
 HISTFILE=~/.zsh_history
@@ -49,8 +41,6 @@ alias sshpw="ssh -o PreferredAuthentications=password"
 alias ..='cd ..'
 alias ...='cd ../..'
 
-[ -f "${GHCUP_INSTALL_BASE_PREFIX:=$HOME}/.ghcup/env" ] && source "${GHCUP_INSTALL_BASE_PREFIX:=$HOME}/.ghcup/env" # ghcup-env
-
 # Init scripts of zoxide, fzf and starship are cached: generating them costs ~100 ms each.
 # The cache is rebuilt when the tool's binary is newer (e.g. after brew upgrade).
 _cached_init() {
@@ -71,19 +61,16 @@ _cached_init zoxide zoxide init zsh
 
 # Load Angular CLI autocompletion.
 # Defer Angular completion; generate once and reuse a file instead of subshell every startup
-if [[ ! -f ~/.zsh/completions/_ng ]]; then
+if [[ ! -s ~/.zsh/completions/_ng ]] && command -v ng >/dev/null 2>&1; then
   mkdir -p ~/.zsh/completions
   ng completion script > ~/.zsh/completions/_ng 2>/dev/null || true
 fi
 fpath=(~/.zsh/completions $fpath)
 
 
-# brew install zsh-autosuggestions (Brewfile); falls back to the old git checkout
-for f in /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
-         ~/Documents/repos/zsh-autosuggestions/zsh-autosuggestions.zsh; do
-  [ -f "$f" ] && source "$f" && break
-done
-unset f
+# brew install zsh-autosuggestions (Brewfile)
+[[ -f /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
+  source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 # Machine-local config, not in this repo: work setup (AWS, company tokens), secrets.
 # Loaded before tmux starts, so every tmux pane inherits what it exports.
