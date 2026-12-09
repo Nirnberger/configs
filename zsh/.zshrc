@@ -23,8 +23,14 @@ fi
 
 export CLASSPATH=$CLASSPATH:/Applications/aspectj/lib/*
 
-export HISTSIZE=20000
-export HISTFILESIZE=20000
+# History: /etc/zshrc caps SAVEHIST at 1000 (HISTFILESIZE is bash-only).
+HISTFILE=~/.zsh_history
+HISTSIZE=50000
+SAVEHIST=50000
+setopt extended_history   # start time and duration per entry
+setopt share_history      # append right away, other panes see new commands
+setopt hist_ignore_all_dups hist_reduce_blanks
+setopt hist_ignore_space  # " cmd" stays out of the history (tokens, one-offs)
 
 fzf_history() { eval "$(history | fzf +s --tac | sed 's/ *[0-9]* *//')"; }
 
