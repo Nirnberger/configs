@@ -58,12 +58,16 @@ return {
 				end
 			end,
 		})
-		-- the file tree would come back as an empty "NvimTree_1" buffer
+		-- oil folders would come back as empty oil:// buffers (oil loads lazily)
 		vim.api.nvim_create_autocmd("User", {
 			group = group,
 			pattern = "PersistenceSavePre",
 			callback = function()
-				pcall(vim.cmd, "NvimTreeClose")
+				for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+					if vim.api.nvim_buf_get_name(buf):match("^oil://") then
+						pcall(vim.api.nvim_buf_delete, buf, {})
+					end
+				end
 			end,
 		})
 	end,

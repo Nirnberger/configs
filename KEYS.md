@@ -15,8 +15,8 @@ Leader is `Space`, local leader is `,`.
 | --- | --- |
 | `Ctrl h/j/k/l` | Move between splits **and** tmux panes |
 | `Ctrl d` / `Ctrl u` | Half page down / up, cursor stays centred |
-| `<leader>e` | Show the current file in the tree |
-| `<leader>nt` | Toggle the file tree |
+| `<leader>e` / `-` | Folder of the current file in oil, cursor on the file (see below) |
+| `<leader>nt` | Toggle a floating oil window |
 | `<leader>ff` | Find file |
 | `<leader>fF` | Find file, including ignored ones (e.g. `node_modules`) |
 | `<leader>fg` | Grep the project |
@@ -85,9 +85,11 @@ Leader is `Space`, local leader is `,`.
 
 | Key | What |
 | --- | --- |
-| `-` | Open the parent folder of this file as a buffer (`-` again goes up) |
-| `<leader>E` | Same as a floating window |
+| `-` / `<leader>e` | Open the folder of this file as a buffer (`-` again goes up) |
+| `<leader>nt` | Same as a floating window (toggle) |
 | `Enter` / `q` | Open the entry / close oil |
+
+`nvim .` and `:e <folder>` open oil as well.
 
 Edit the list like text: rename a line = rename the file, `dd` = delete, cut and paste into another folder = move. Nothing happens until you `:w`.
 

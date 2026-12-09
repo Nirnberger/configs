@@ -70,7 +70,7 @@ map("n", "<leader>bp", "<cmd>bprevious<CR>", { desc = "Previous buffer" })
 map("n", "<leader>bd", function()
 	local buf = vim.api.nvim_get_current_buf()
 
-	-- nvim-tree, help, quickfix, ... are not file buffers
+	-- oil, help, quickfix, ... are not file buffers
 	if not vim.bo[buf].buflisted or vim.bo[buf].buftype ~= "" then
 		vim.notify("Not a file buffer, nothing to delete", vim.log.levels.WARN)
 		return

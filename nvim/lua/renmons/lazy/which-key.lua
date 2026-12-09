@@ -56,7 +56,7 @@ return {
 			{ "<leader>gd", group = "diff" },
 			{ "<leader>gc", group = "conflict (in diffview)" },
 			{ "<leader>j", group = "java" },
-			{ "<leader>n", group = "notes / tree / search" },
+			{ "<leader>n", group = "notes / folders / search" },
 			{ "<leader>q", group = "sessions" },
 			{ "<leader>s", group = "splits" },
 			{ "<leader>t", group = "tabs / today" },

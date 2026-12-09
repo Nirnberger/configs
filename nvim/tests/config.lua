@@ -201,6 +201,45 @@ end
 check(foreign_content == "trailing  ", "foreign file written unchanged: " .. vim.inspect(foreign_content))
 vim.fn.delete(tmp, "rf")
 
+-- oil is the file explorer: `nvim <dir>`, `:e <dir>` and <leader>e open it
+check(vim.fn.maparg("<leader>E", "n") == "", "<leader>E removed (<leader>nt is the float)")
+local oil_dir = vim.fn.tempname()
+vim.fn.mkdir(oil_dir .. "/sub", "p")
+vim.fn.writefile({}, oil_dir .. "/b.txt")
+vim.fn.writefile({}, oil_dir .. "/sub/c.txt")
+vim.fn.writefile({}, oil_dir .. "/a.txt")
+local oil_out = vim.fn.tempname()
+vim
+	.system({
+		vim.v.progpath,
+		"--headless",
+		oil_dir,
+		"+lua vim.defer_fn(function() vim.fn.writefile({ vim.bo.filetype }, '" .. oil_out .. "') vim.cmd('qa!') end, 1000)",
+	})
+	:wait(20000)
+check((vim.fn.readfile(oil_out)[1] or "") == "oil", "nvim <dir> opens oil")
+vim.fn.delete(oil_out)
+local function wait_oil()
+	return vim.wait(5000, function()
+		return vim.bo.filetype == "oil" and vim.api.nvim_buf_line_count(0) > 1
+	end)
+end
+vim.cmd("edit " .. vim.fn.fnameescape(oil_dir .. "/sub"))
+check(wait_oil(), ":e <dir> opens oil")
+vim.cmd("edit " .. vim.fn.fnameescape(oil_dir .. "/b.txt"))
+vim.api.nvim_feedkeys(vim.keycode("<Space>e"), "mx", false)
+check(
+	wait_oil() and vim.api.nvim_get_current_line():find("b.txt", 1, true) ~= nil,
+	"<leader>e puts the cursor on the file"
+)
+vim.api.nvim_exec_autocmds("User", { pattern = "PersistenceSavePre" })
+local oil_bufs = vim.tbl_filter(function(b)
+	return vim.api.nvim_buf_get_name(b):match("^oil://") ~= nil
+end, vim.api.nvim_list_bufs())
+check(#oil_bufs == 0, "oil buffers stay out of sessions")
+vim.cmd("silent! %bwipeout!")
+vim.fn.delete(oil_dir, "rf")
+
 -- gitsigns' per-file diff maps sit in the same <leader>gd group
 vim.cmd("edit " .. vim.fn.fnameescape(vim.fn.stdpath("config") .. "/init.lua"))
 check(

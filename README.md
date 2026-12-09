@@ -147,8 +147,8 @@ the same.
 
 ## Nerd Fonts
 
-The nvim config uses Nerd Font glyphs (file tree, completion kinds, which-key, markdown).
-On a machine without a patched font set `NVIM_NERD_FONT=0` (or `LC_NERD_FONT=0`): the tree,
+The nvim config uses Nerd Font glyphs (oil folders, completion kinds, which-key, markdown).
+On a machine without a patched font set `NVIM_NERD_FONT=0` (or `LC_NERD_FONT=0`): oil,
 completion, which-key, lualine, todo signs and markdown rendering fall back to ASCII.
 Clipboard is only wired to the system clipboard when one is reachable (local Mac, X11 or
 Wayland), so yanks in a bare SSH or container session do not fail.
