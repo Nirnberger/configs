@@ -132,6 +132,8 @@ map("n", "<leader>fk", function()
 	-- <Plug> maps are internal targets, not keys to press
 	require("telescope.builtin").keymaps({ modes = { "n", "x" }, show_plug = false })
 end, { desc = "Search keymaps (Enter runs it)" })
+map("n", "<leader>fh", "<cmd>Telescope help_tags<CR>", { desc = "Help tags" })
+map("n", "<leader>fc", "<cmd>Telescope commands<CR>", { desc = "Commands (Enter runs it)" })
 
 -- Today
 map("n", "<leader>tt", "<cmd>Today<CR>", { desc = "Open today's note" })

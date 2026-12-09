@@ -96,29 +96,47 @@ for _, a in ipairs(leader_maps) do
 end
 check(#prefixes == 0, "prefix-colliding <leader> maps: " .. vim.inspect(prefixes))
 
+-- The <leader>f pickers open and list what they promise; entries are { ordinal, value }.
+local function picker_entries(keys)
+	vim.api.nvim_feedkeys(vim.keycode(keys), "mx", false)
+	local entries = {}
+	vim.wait(5000, function()
+		local picker = require("telescope.actions.state").get_current_picker(vim.api.nvim_get_current_buf())
+		if not (picker and picker.manager) then
+			return false
+		end
+		entries = {}
+		for entry in picker.manager:iter() do
+			table.insert(entries, { ordinal = entry.ordinal, value = entry.value })
+		end
+		return #entries > 0
+	end)
+	require("telescope.actions").close(vim.api.nvim_get_current_buf())
+	return entries
+end
+
 -- <leader>fk lists keymaps by description, e.g. the lazy-loaded diff keys
-vim.api.nvim_feedkeys(vim.keycode("<Space>fk"), "mx", false)
-local keymap_lines = {}
-vim.wait(5000, function()
-	local picker = require("telescope.actions.state").get_current_picker(vim.api.nvim_get_current_buf())
-	if not (picker and picker.manager) then
-		return false
-	end
-	keymap_lines = {}
-	for entry in picker.manager:iter() do
-		table.insert(keymap_lines, { ordinal = entry.ordinal, lhs = entry.value.lhs })
-	end
-	return #keymap_lines > 0
-end)
+local keymap_lines = picker_entries("<Space>fk")
 local found_gdb, found_plug = false, false
 for _, line in ipairs(keymap_lines) do
 	found_gdb = found_gdb
 		or (line.ordinal:find("<Space>gdb", 1, true) and line.ordinal:find("pick a branch", 1, true)) ~= nil
-	found_plug = found_plug or line.lhs:find("<Plug>", 1, true) ~= nil
+	found_plug = found_plug or line.value.lhs:find("<Plug>", 1, true) ~= nil
 end
 check(found_gdb, "<leader>fk lists <leader>gdb with its desc (" .. #keymap_lines .. " entries)")
 check(not found_plug, "<leader>fk hides <Plug> targets")
-require("telescope.actions").close(vim.api.nvim_get_current_buf())
+
+local function has_ordinal(entries, ordinal)
+	for _, e in ipairs(entries) do
+		if e.ordinal == ordinal then
+			return true
+		end
+	end
+	return false
+end
+check(has_ordinal(picker_entries("<Space>fh"), "lua-guide"), "<leader>fh lists help tags")
+-- lazy-loaded plugin commands are there before the plugin loads
+check(has_ordinal(picker_entries("<Space>fc"), "DiffviewOpen"), "<leader>fc lists commands")
 
 -- whitespace trim on save skips buffers that can't be changed instead of raising E21
 -- (last: writing lazy-loads conform)

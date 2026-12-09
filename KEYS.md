@@ -26,6 +26,8 @@ Leader is `Space`, local leader is `,`.
 | `<leader>ft` | All TODOs / FIXMEs in the project |
 | `<leader>f.` | Back to the last search |
 | `<leader>fk` | Search all shortcuts by key or description (`Enter` runs it) |
+| `<leader>fh` | Search the help (`:help` tags) |
+| `<leader>fc` | Search all `:` commands (`Enter` runs it) |
 | `<leader>bn` / `bp` / `bd` | Next / previous / close buffer |
 | `<leader>sv` / `sh` | Split vertical / horizontal |
 | `<leader>se` / `sx` | Equal split sizes / close split |
