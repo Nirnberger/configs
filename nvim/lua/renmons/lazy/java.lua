@@ -122,8 +122,15 @@ local function start()
 	-- does not implement. Acknowledging them avoids "Command ... not supported on
 	-- client" errors in :LspLog; neither changes anything here: the debug/test bundles
 	-- are already passed in init_options, and setContext only toggles VS Code UI state.
-	vim.lsp.commands.setContext = function() end
-	vim.lsp.commands["_java.reloadBundles.command"] = function() end
+	-- nvim-jdtls answers workspace/executeClientCommand with the return value, and
+	-- Neovim 0.12 rejects a nil result. jdtls expects the list of bundles to reload
+	-- (empty: nothing changed); setContext has no result, so JSON null.
+	vim.lsp.commands.setContext = function()
+		return vim.NIL
+	end
+	vim.lsp.commands["_java.reloadBundles.command"] = function()
+		return {}
+	end
 
 	jdtls.start_or_attach({
 		cmd = {
