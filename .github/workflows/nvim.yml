@@ -9,6 +9,8 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # a headless nvim waiting for input would otherwise hold the runner for 6 hours
+    timeout-minutes: 15
     env:
       # the repo *is* ~/.config, so nvim/ is found without copying anything
       XDG_CONFIG_HOME: ${{ github.workspace }}

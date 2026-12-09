@@ -11,6 +11,9 @@ local function check(ok, label)
 end
 
 check(vim.v.errmsg == "", "startup errors: " .. vim.inspect(vim.v.errmsg))
+-- Without a German spell file (fresh CI), spell-checked buffers would ask
+-- "Download? [y/N]" and block the headless run forever.
+pcall(vim.api.nvim_del_augroup_by_name, "nvim.spellfile")
 check(vim.g.mapleader == " ", "leader is space")
 check(vim.g.colors_name == "tokyonight-moon", "colourscheme: " .. tostring(vim.g.colors_name))
 check(vim.o.tabline:find("renmons_tabline", 1, true) ~= nil, "tabline option points at ui.lua")
