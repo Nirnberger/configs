@@ -47,6 +47,9 @@ brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 brew "fzf-tab"
 
+# shell scripts: same lint as CI (.github/workflows/shell.yml)
+brew "shellcheck"
+
 cask "font-jetbrains-mono-nerd-font"
 cask "ghostty"
 
