@@ -120,9 +120,30 @@ All of them are optional; without them you get the plain shared setup.
 
 ## Project-local nvim settings
 
-`nvim` runs with `exrc` enabled: a `.nvim.lua` (or `.nvimrc`) in a project root is loaded for
-that project. Neovim asks once per file before running it and remembers the answer in the shada
-file. Useful for running clangd in a container or pinning a JDK per repository.
+`nvim` runs with `exrc` enabled: a `.nvim.lua` (or `.nvimrc`) in the directory nvim starts in, or
+any parent of it, is loaded at startup. Neovim asks once per file before running it: `(v)iew`,
+then `:trust`. The answer is kept in `~/.local/state/nvim/trust`, keyed on the file's content, so
+it asks again after the file changes. Useful for running clangd in a container or pinning a JDK
+per repository.
+
+### Format on save
+
+Format on save (conform, LSP as fallback) and the trailing-whitespace trim only run in projects
+that ship a formatter config, so saving a file in someone else's repo doesn't reformat it:
+`stylua.toml`, `.prettierrc*` / `prettier.config.*`, `ruff.toml`, `.clang-format`,
+`rustfmt.toml`, a `prettier` key in `package.json`, `[tool.ruff]` / `[tool.black]` in
+`pyproject.toml`, or spotless / formatter-maven-plugin in `pom.xml` / `build.gradle`. Files in
+this repo are always formatted. `<leader>cf` formats by hand anywhere.
+
+Override per project in its `.nvim.lua`:
+
+```lua
+vim.g.autoformat = true -- format on save even without a formatter config
+-- vim.g.autoformat = false -- never, not even with one
+```
+
+At runtime, `:let b:autoformat = v:false` (this buffer) or `:let g:autoformat = v:true` does
+the same.
 
 ## Nerd Fonts
 

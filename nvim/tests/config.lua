@@ -84,6 +84,58 @@ check(write_ok, "write nomodifiable buffer: " .. tostring(write_err))
 check(vim.fn.readfile(readonly_file)[1] == "trailing  ", "nomodifiable buffer written unchanged")
 vim.fn.delete(readonly_file)
 
+-- format/trim on save only in projects with a formatter config (or this config repo)
+local autoformat = require("renmons.util").autoformat
+local tmp = vim.fn.tempname()
+local function project_file(rel, files)
+	for name, content in pairs(files or {}) do
+		vim.fn.mkdir(vim.fs.dirname(tmp .. "/" .. name), "p")
+		vim.fn.writefile(vim.split(content, "\n"), tmp .. "/" .. name)
+	end
+	vim.fn.mkdir(vim.fs.dirname(tmp .. "/" .. rel), "p")
+	vim.cmd("edit " .. vim.fn.fnameescape(tmp .. "/" .. rel))
+	return vim.api.nvim_get_current_buf()
+end
+local foreign = project_file("foreign/src/A.txt", { ["foreign/pom.xml"] = "<project></project>" })
+check(not autoformat(foreign), "autoformat off without formatter config")
+check(autoformat(project_file("stylua/lua/a.txt", { ["stylua/stylua.toml"] = "" })), "autoformat with stylua.toml")
+check(
+	autoformat(project_file("spotless/src/B.txt", { ["spotless/pom.xml"] = "<artifactId>spotless-maven-plugin" })),
+	"autoformat with spotless in pom.xml"
+)
+check(
+	autoformat(project_file("pkg/x.txt", { ["pkg/package.json"] = '{ "prettier": {} }' })),
+	"autoformat with prettier key in package.json"
+)
+check(
+	autoformat(project_file("pkg2/x.txt", { ["pkg2/package.json"] = "{}" })) == false,
+	"plain package.json is no opt-in"
+)
+vim.cmd("edit " .. vim.fn.fnameescape(vim.fn.stdpath("config") .. "/init.lua"))
+check(autoformat(0), "autoformat in the config repo")
+vim.g.autoformat = true
+check(autoformat(foreign), "vim.g.autoformat = true forces it on")
+vim.g.autoformat = nil
+vim.b[foreign].autoformat = true
+check(autoformat(foreign), "vim.b.autoformat = true forces it on")
+vim.g.autoformat = false
+check(not autoformat(0), "vim.g.autoformat = false turns it off")
+vim.g.autoformat = nil
+vim.cmd("silent! %bwipeout!")
+
+-- a write in a foreign project keeps trailing whitespace and a missing final newline
+local foreign_file = tmp .. "/foreign/src/C.txt"
+vim.fn.writefile({ "trailing  " }, foreign_file, "b")
+vim.cmd("edit " .. vim.fn.fnameescape(foreign_file))
+vim.cmd("silent write")
+local written = io.open(foreign_file, "rb")
+local foreign_content = written and written:read("*a")
+if written then
+	written:close()
+end
+check(foreign_content == "trailing  ", "foreign file written unchanged: " .. vim.inspect(foreign_content))
+vim.fn.delete(tmp, "rf")
+
 if failures > 0 then
 	print(("%d/%d config checks failed"):format(failures, checks))
 	os.exit(1)

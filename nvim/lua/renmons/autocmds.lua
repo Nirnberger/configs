@@ -4,11 +4,20 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 	group = vim.api.nvim_create_augroup("TrimTrailingWhitespace", { clear = true }),
 	pattern = "*",
 	desc = "Remove trailing whitespace on save",
-	callback = function()
-		local ft = vim.bo.filetype
-
+	callback = function(args)
 		-- :w of a read-only view (checkhealth, help, jdt:// classes) would fail with E21
-		if ft == "markdown" or ft == "diff" or not vim.bo.modifiable then
+		if not vim.bo.modifiable then
+			return
+		end
+		-- same gate as format on save: no whitespace diffs in foreign repos
+		if not require("renmons.util").autoformat(args.buf) then
+			-- and keep a missing newline at the end of the file, unless .editorconfig asks for one
+			if (vim.b[args.buf].editorconfig or {}).insert_final_newline == nil then
+				vim.bo[args.buf].fixendofline = false
+			end
+			return
+		end
+		if vim.bo.filetype == "markdown" or vim.bo.filetype == "diff" then
 			return
 		end
 

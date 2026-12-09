@@ -22,10 +22,13 @@ return {
 			json = { "prettierd", "prettier", stop_after_first = true },
 			sh = { "shfmt" },
 		},
-		-- rust, c, etc. have no entry, so they fall back to their LSP formatter
-		format_on_save = {
-			timeout_ms = 2000,
-			lsp_format = "fallback",
-		},
+		-- rust, c, etc. have no entry, so they fall back to their LSP formatter.
+		-- Only in projects that ship a formatter config, see renmons.util.autoformat.
+		format_on_save = function(bufnr)
+			if not require("renmons.util").autoformat(bufnr) then
+				return
+			end
+			return { timeout_ms = 2000, lsp_format = "fallback" }
+		end,
 	},
 }
