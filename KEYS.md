@@ -286,5 +286,6 @@ panes included. Leave it out to stay inside the pane.
 | `cat <file>` | bat: syntax highlighting, line numbers |
 | `Ctrl t` / `Alt c` | fzf: pick a file (with preview) / jump to a folder |
 | `Ctrl r` | fzf history search |
+| `Tab` | Completion in fzf (type to filter, folders with a preview, `F1` / `F2` switch groups); `**<Tab>` still does fzf's path search |
 | `git lg` / `st` / `amend` / `undo` / `last` | Log graph / short status / amend without editing / undo last commit (changes stay staged) / last commit with files |
 | `git diff`, `git show` | Shown through delta (`n` / `N` next / previous file) |

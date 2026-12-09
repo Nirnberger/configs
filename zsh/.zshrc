@@ -68,10 +68,6 @@ fi
 fpath=(~/.zsh/completions $fpath)
 
 
-# brew install zsh-autosuggestions (Brewfile)
-[[ -f /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
-  source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-
 # Machine-local config, not in this repo: work setup (AWS, company tokens), secrets.
 # Loaded before tmux starts, so every tmux pane inherits what it exports.
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
@@ -101,6 +97,17 @@ else
 fi
 unset _zcomp_stale
 
+# Tab completion through fzf (brew install fzf-tab). Loaded after compinit and before
+# fzf's own init (its ** completion falls back to fzf-tab) and the widget-wrapping plugins.
+if [[ -f /opt/homebrew/share/fzf-tab/fzf-tab.zsh ]]; then
+  source /opt/homebrew/share/fzf-tab/fzf-tab.zsh
+  zstyle ':completion:*' menu no                      # fzf-tab replaces the menu
+  zstyle ':completion:*:descriptions' format '[%d]'   # group headers, F1 / F2 switch groups
+  zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+  zstyle ':fzf-tab:*' use-fzf-default-opts yes        # colors from FZF_DEFAULT_OPTS below
+  zstyle ':fzf-tab:complete:(cd|z|__zoxide_z):*' fzf-preview 'eza -1 --color=always --group-directories-first $realpath'
+fi
+
 export PATH="$HOME/bin:$PATH"
 
 # fzf: fd for file lists (respects .gitignore, shows dotfiles), bat preview, Tokyo Night colors
@@ -113,8 +120,17 @@ export FZF_ALT_C_OPTS="--preview 'eza --tree -L2 --color=always {}'"
 _cached_init fzf fzf --zsh
 _cached_init starship starship init zsh
 
+# brew install zsh-autosuggestions (Brewfile)
+[[ -f /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
+  source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+
 # Node versions per project (.node-version, .nvmrc or engines.node), switched on cd.
 # Not cached like the inits above: the output holds a per-shell path.
 if command -v fnm >/dev/null 2>&1; then
   eval "$(fnm env --use-on-cd --version-file-strategy=recursive --resolve-engines)"
 fi
+
+# Syntax highlighting while typing (brew install zsh-syntax-highlighting).
+# Has to be sourced last: it wraps every widget defined before it.
+[[ -f /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] &&
+  source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

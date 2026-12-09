@@ -44,6 +44,8 @@ brew "git-delta"
 brew "starship"
 brew "fnm"
 brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
+brew "fzf-tab"
 
 cask "font-jetbrains-mono-nerd-font"
 cask "ghostty"
