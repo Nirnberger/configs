@@ -69,6 +69,7 @@ zle -N _nvm_completion 2>/dev/null || true
 fzf_history() { eval "$(history | fzf +s --tac | sed 's/ *[0-9]* *//')"; }
 
 alias nconf='jumpDir=$(pwd) && cd ~/.config/nvim/ && nvim init.lua && cd $jumpDir && unset jumpDir'
+alias mtest='npm test -- --no-bail'
 alias rhis="fzf_history"
 alias zconf="nvim ~/.zshrc"
 alias rsource="source ~/.zshrc"
