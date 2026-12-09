@@ -114,6 +114,7 @@ installed on one machine only (extra `PATH` entries, SDK env scripts) live outsi
 | `~/.zshrc.local`, `~/.zshrc.d/*.zsh` | `.zshrc`, before tmux starts (tmux panes inherit the exports) |
 | `~/.config/nvim-local/*.lua` | nvim at startup |
 | `~/.config/sesh/local.toml` | the project switcher (`prefix F` adds projects there) |
+| `~/.config/git/private` | git, for commits in this repo: `[user]` name and email, included via `[includeIf "gitdir:~/.config/"]` in `~/.gitconfig` |
 
 All of them are optional; without them you get the plain shared setup.
 

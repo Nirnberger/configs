@@ -16,6 +16,8 @@
 
 !git/
 !git/**
+# name and email, included by ~/.gitconfig for this repo only
+git/private
 !ghostty/**
 
 !nvim/
