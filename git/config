@@ -15,3 +15,15 @@
 	unstage = restore --staged
 	last = show --stat HEAD
 	fixup = commit --fixup
+[init]
+	defaultBranch = main
+[push]
+	autoSetupRemote = true
+[fetch]
+	prune = true
+[rebase]
+	autoStash = true
+[rerere]
+	enabled = true
+[diff]
+	algorithm = histogram
