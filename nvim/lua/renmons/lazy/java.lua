@@ -19,23 +19,30 @@ local function jdk_major(path)
 	return major and tonumber(major)
 end
 
--- JAVA_HOME first, then the usual Homebrew / Linux locations.
+-- With a major: JAVA_HOME if it is that version, then the usual Homebrew / Linux
+-- locations. Without: the newest of JAVA_HOME and Homebrew's openjdk, since JAVA_HOME
+-- usually points at the older JDK projects build with.
 local function jdk_home(major)
 	local candidates = {}
+	if vim.env.JAVA_HOME then
+		table.insert(candidates, vim.env.JAVA_HOME)
+	end
 	if major then
 		table.insert(candidates, "/opt/homebrew/opt/openjdk@" .. major .. "/libexec/openjdk.jdk/Contents/Home")
 		table.insert(candidates, "/usr/lib/jvm/java-" .. major .. "-openjdk")
 	else
 		table.insert(candidates, "/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home")
 	end
-	if vim.env.JAVA_HOME and (major == nil or jdk_major(vim.env.JAVA_HOME) == major) then
-		table.insert(candidates, 1, vim.env.JAVA_HOME)
-	end
+	local newest, newest_major
 	for _, path in ipairs(candidates) do
-		if vim.uv.fs_stat(path) then
+		local found = vim.uv.fs_stat(path) and jdk_major(path)
+		if found and found == major then
 			return path
+		elseif found and not major and (not newest_major or found > newest_major) then
+			newest, newest_major = path, found
 		end
 	end
+	return newest
 end
 
 -- jdtls needs a recent JDK (25+ since late 2026), so it runs on the latest one;
