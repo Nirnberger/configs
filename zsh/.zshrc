@@ -24,9 +24,9 @@ setopt share_history      # append right away, other panes see new commands
 setopt hist_ignore_all_dups hist_reduce_blanks
 setopt hist_ignore_space  # " cmd" stays out of the history (tokens, one-offs)
 
+nconf() { (cd ~/.config/nvim && nvim init.lua) }  # subshell: the cd stays inside
 fzf_history() { eval "$(history | fzf +s --tac | sed 's/ *[0-9]* *//')"; }
 
-alias nconf='jumpDir=$(pwd) && cd ~/.config/nvim/ && nvim init.lua && cd $jumpDir && unset jumpDir'
 alias mtest='npm test -- --no-bail'
 alias rhis="fzf_history"
 alias zconf="nvim ~/.zshrc"
@@ -88,8 +88,9 @@ if [[ -o interactive ]] && command -v tmux >/dev/null 2>&1 && [[ -z "$TMUX" ]] &
   exec tmux new-session -A -s main
 fi
 
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+# Docker CLI completions (Docker Desktop)
 fpath=("$HOME/.docker/completions" $fpath)
+
 autoload -Uz compinit
 # full security check (compaudit) only once a day, otherwise reuse the dump
 _zcomp_stale=(~/.zcompdump(N.mh+24))
@@ -99,7 +100,6 @@ else
   compinit -C -d ~/.zcompdump
 fi
 unset _zcomp_stale
-# End of Docker CLI completions
 
 export PATH="$HOME/bin:$PATH"
 
