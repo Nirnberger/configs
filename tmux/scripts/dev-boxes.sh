@@ -27,6 +27,7 @@ fi
 say() { tmux display-message -c "$client" -d 6000 "$1"; }
 
 if [ ! -x "$dev" ]; then
+  # shellcheck disable=SC2088 # literal ~ in a message to the user
   say "~/bin/dev missing. Install: mkdir -p ~/bin && ssh $host cat code/infra/claude-dev/mac/dev > ~/bin/dev && chmod +x ~/bin/dev"
   exit 0
 fi

@@ -1,0 +1,21 @@
+name: shell
+
+on:
+  push:
+    paths: ["zsh/**", "install.sh", "tmux/scripts/**", ".github/workflows/shell.yml"]
+  pull_request:
+    paths: ["zsh/**", "install.sh", "tmux/scripts/**", ".github/workflows/shell.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: zshrc syntax
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+          zsh -n zsh/.zshrc
+
+      - name: shellcheck
+        run: shellcheck install.sh tmux/scripts/*.sh

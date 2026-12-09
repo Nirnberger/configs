@@ -56,6 +56,7 @@ nvim --headless "+MasonToolsInstallSync" +qa
 dev_host="${DEV_HOST:-$(zsh -c 'print -r -- $DEV_HOST' 2>/dev/null)}"
 dev_host="${dev_host:-homeserver}"
 if [ -x "$HOME/bin/dev" ]; then
+  # shellcheck disable=SC2088 # literal ~ in a message to the user
   echo "~/bin/dev already there (update: ssh $dev_host cat code/infra/claude-dev/mac/dev > ~/bin/dev)"
 elif ssh -o BatchMode=yes -o ConnectTimeout=5 "$dev_host" cat code/infra/claude-dev/mac/dev >"$HOME/.dev.tmp" 2>/dev/null \
   && [ -s "$HOME/.dev.tmp" ]; then
