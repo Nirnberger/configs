@@ -73,6 +73,17 @@ end
 check(#duplicates == 0, "duplicate keymaps: " .. vim.inspect(duplicates))
 check(#no_desc == 0, "<leader> maps without desc: " .. vim.inspect(no_desc))
 
+-- whitespace trim on save skips buffers that can't be changed instead of raising E21
+-- (last: writing lazy-loads conform)
+vim.cmd("enew")
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "trailing  " })
+vim.bo.modifiable = false
+local readonly_file = vim.fn.tempname()
+local write_ok, write_err = pcall(vim.cmd, "silent write " .. readonly_file)
+check(write_ok, "write nomodifiable buffer: " .. tostring(write_err))
+check(vim.fn.readfile(readonly_file)[1] == "trailing  ", "nomodifiable buffer written unchanged")
+vim.fn.delete(readonly_file)
+
 if failures > 0 then
 	print(("%d/%d config checks failed"):format(failures, checks))
 	os.exit(1)

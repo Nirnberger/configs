@@ -7,7 +7,8 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 	callback = function()
 		local ft = vim.bo.filetype
 
-		if ft == "markdown" or ft == "diff" then
+		-- :w of a read-only view (checkhealth, help, jdt:// classes) would fail with E21
+		if ft == "markdown" or ft == "diff" or not vim.bo.modifiable then
 			return
 		end
 
