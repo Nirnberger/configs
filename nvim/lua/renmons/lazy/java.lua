@@ -3,15 +3,19 @@
 -- Mason installs jdtls, java-debug-adapter and java-test (mason.lua).
 local mason = require("renmons.util").mason_path()
 
--- Major version from <jdk>/release (`JAVA_VERSION="21.0.1"`).
-local function jdk_major(path)
+-- A field from <jdk>/release, e.g. JAVA_VERSION="21.0.1" or MODULES="java.base ...".
+local function jdk_release(path, key)
 	local file = io.open(path .. "/release", "r")
 	if not file then
 		return nil
 	end
 	local content = file:read("*a")
 	file:close()
-	local major = content:match('JAVA_VERSION="(%d+)')
+	return content:match(key .. '="([^"]*)"')
+end
+
+local function jdk_major(path)
+	local major = (jdk_release(path, "JAVA_VERSION") or ""):match("^(%d+)")
 	return major and tonumber(major)
 end
 
@@ -38,6 +42,28 @@ end
 -- projects build against 21 unless their pom/gradle says otherwise.
 local jdk_latest = jdk_home(nil)
 local jdk21 = jdk_home(21)
+
+-- JVM warnings jdtls prints on stderr, which :LspLog lists as errors. The launcher adds
+-- --add-modules=ALL-SYSTEM, which pulls in the incubator modules ("Using incubator
+-- modules"), so limit the JVM to every module of the JDK except those. Guice in jdtls
+-- calls sun.misc.Unsafe, which warns since JDK 24; the flag only exists since 23.
+local function quiet_jvm_args(jdk)
+	local args = {}
+	if not jdk then
+		return args
+	end
+	local modules = vim.split(jdk_release(jdk, "MODULES") or "", " ", { trimempty = true })
+	local kept = vim.tbl_filter(function(name)
+		return not vim.startswith(name, "jdk.incubator.")
+	end, modules)
+	if #kept > 0 and #kept < #modules then
+		table.insert(args, "--jvm-arg=--limit-modules=" .. table.concat(kept, ","))
+	end
+	if (jdk_major(jdk) or 0) >= 23 then
+		table.insert(args, "--jvm-arg=--sun-misc-unsafe-memory-access=allow")
+	end
+	return args
+end
 
 -- jdtls ships some of the same bundles as the java-test extension (org.objectweb.asm).
 -- Loading a bundle with the same name and version twice makes jdtls drop the whole
@@ -132,22 +158,24 @@ local function start()
 		return {}
 	end
 
+	local cmd = {
+		mason .. "/bin/jdtls",
+		"--jvm-arg=-javaagent:" .. mason .. "/packages/jdtls/lombok.jar",
+		-- GC tuning from vscode-java: less time in garbage collection while indexing big projects
+		"--jvm-arg=-XX:+UseParallelGC",
+		"--jvm-arg=-XX:GCTimeRatio=4",
+		"--jvm-arg=-XX:AdaptiveSizePolicyWeight=90",
+		"--jvm-arg=-Dsun.zip.disableMemoryMapping=true",
+		"--jvm-arg=-Xmx4G",
+		-- .project, .classpath, .settings/ and .factorypath go into the workspace (-data below),
+		-- not into the project where they would show up in git (a system property, like vscode-java)
+		"--jvm-arg=-Djava.import.generatesMetadataFilesAtProjectRoot=false",
+	}
+	vim.list_extend(cmd, quiet_jvm_args(jdk_latest))
+	vim.list_extend(cmd, { "-data", workspace })
+
 	jdtls.start_or_attach({
-		cmd = {
-			mason .. "/bin/jdtls",
-			"--jvm-arg=-javaagent:" .. mason .. "/packages/jdtls/lombok.jar",
-			-- GC tuning from vscode-java: less time in garbage collection while indexing big projects
-			"--jvm-arg=-XX:+UseParallelGC",
-			"--jvm-arg=-XX:GCTimeRatio=4",
-			"--jvm-arg=-XX:AdaptiveSizePolicyWeight=90",
-			"--jvm-arg=-Dsun.zip.disableMemoryMapping=true",
-			"--jvm-arg=-Xmx4G",
-			-- .project, .classpath, .settings/ and .factorypath go into the workspace (-data below),
-			-- not into the project where they would show up in git (a system property, like vscode-java)
-			"--jvm-arg=-Djava.import.generatesMetadataFilesAtProjectRoot=false",
-			"-data",
-			workspace,
-		},
+		cmd = cmd,
 		cmd_env = jdk_latest and { JAVA_HOME = jdk_latest } or nil,
 		root_dir = root,
 		init_options = { bundles = bundles(), extendedClientCapabilities = extended },
