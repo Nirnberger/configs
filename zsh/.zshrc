@@ -21,34 +21,8 @@ if [ -d /opt/homebrew/opt/openjdk@21 ]; then
   path=("$JAVA_HOME/bin" $path)
 fi
 
-plugins=(
-  git
-)
-
 export CLASSPATH=$CLASSPATH:/Applications/aspectj/lib/*
 
-precmd() { vcs_info }
-
-setopt PROMPT_SUBST
-autoload -Uz add-zsh-hook vcs_info
-
-# Run the `vcs_info` hook to grab git info before displaying the prompt
-add-zsh-hook precmd vcs_info
-
-# Style the vcs_info message
-zstyle ':vcs_info:*' enable git
-zstyle ':vcs_info:git*' formats '%b%u%c'
-# Format when the repo is in an action (merge, rebase, etc)
-zstyle ':vcs_info:git*' actionformats '%F{14}⏱ %*%f'
-zstyle ':vcs_info:git*' unstagedstr '*'
-zstyle ':vcs_info:git*' stagedstr '+'
-# This enables %u and %c (unstaged/staged changes) to work,
-# but can be slow on large repos
-zstyle ':vcs_info:*:*' check-for-changes true
-
-# Set the right prompt to the vcs_info message
-RPROMPT='⎇ ${vcs_info_msg_0_}'
-PROMPT='%(?.%F{blue}⏺.%F{red}⏺)%f %2~ > '
 export HISTSIZE=20000
 export HISTFILESIZE=20000
 
