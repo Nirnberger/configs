@@ -3,6 +3,7 @@
 
 # core
 brew "git"
+brew "gh"
 brew "neovim"
 brew "tmux"
 

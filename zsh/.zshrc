@@ -126,9 +126,6 @@ export FZF_ALT_C_OPTS="--preview 'eza --tree -L2 --color=always {}'"
 _cached_init fzf fzf --zsh
 _cached_init starship starship init zsh
 
-# Maven GitHub Packages (~/.m2/settings.xml)
-export GH_PACKAGES_TOKEN="$(env -u GH_TOKEN -u GITHUB_TOKEN gh auth token 2>/dev/null)"
-
 # Node versions per project (.node-version, .nvmrc or engines.node), switched on cd.
 # Not cached like the inits above: the output holds a per-shell path.
 if command -v fnm >/dev/null 2>&1; then
