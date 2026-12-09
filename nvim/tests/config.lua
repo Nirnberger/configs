@@ -96,6 +96,30 @@ for _, a in ipairs(leader_maps) do
 end
 check(#prefixes == 0, "prefix-colliding <leader> maps: " .. vim.inspect(prefixes))
 
+-- <leader>fk lists keymaps by description, e.g. the lazy-loaded diff keys
+vim.api.nvim_feedkeys(vim.keycode("<Space>fk"), "mx", false)
+local keymap_lines = {}
+vim.wait(5000, function()
+	local picker = require("telescope.actions.state").get_current_picker(vim.api.nvim_get_current_buf())
+	if not (picker and picker.manager) then
+		return false
+	end
+	keymap_lines = {}
+	for entry in picker.manager:iter() do
+		table.insert(keymap_lines, { ordinal = entry.ordinal, lhs = entry.value.lhs })
+	end
+	return #keymap_lines > 0
+end)
+local found_gdb, found_plug = false, false
+for _, line in ipairs(keymap_lines) do
+	found_gdb = found_gdb
+		or (line.ordinal:find("<Space>gdb", 1, true) and line.ordinal:find("pick a branch", 1, true)) ~= nil
+	found_plug = found_plug or line.lhs:find("<Plug>", 1, true) ~= nil
+end
+check(found_gdb, "<leader>fk lists <leader>gdb with its desc (" .. #keymap_lines .. " entries)")
+check(not found_plug, "<leader>fk hides <Plug> targets")
+require("telescope.actions").close(vim.api.nvim_get_current_buf())
+
 -- whitespace trim on save skips buffers that can't be changed instead of raising E21
 -- (last: writing lazy-loads conform)
 vim.cmd("enew")

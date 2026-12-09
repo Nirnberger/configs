@@ -128,6 +128,10 @@ map("n", "<leader>fb", "<cmd>Telescope buffers<CR>", { desc = "Buffers" })
 map("n", "<leader>fr", "<cmd>Telescope oldfiles<CR>", { desc = "Recent files" })
 map("n", "<leader>fw", "<cmd>Telescope grep_string<CR>", { desc = "Grep word under cursor" })
 map("n", "<leader>f.", "<cmd>Telescope resume<CR>", { desc = "Resume last search" })
+map("n", "<leader>fk", function()
+	-- <Plug> maps are internal targets, not keys to press
+	require("telescope.builtin").keymaps({ modes = { "n", "x" }, show_plug = false })
+end, { desc = "Search keymaps (Enter runs it)" })
 
 -- Today
 map("n", "<leader>tt", "<cmd>Today<CR>", { desc = "Open today's note" })
