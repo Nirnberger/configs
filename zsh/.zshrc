@@ -52,20 +52,6 @@ PROMPT='%(?.%F{blue}⏺.%F{red}⏺)%f %2~ > '
 export HISTSIZE=20000
 export HISTFILESIZE=20000
 
-export NVM_DIR="$HOME/.nvm"
-nvm() {
-  unset -f nvm
-  [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && . "/opt/homebrew/opt/nvm/nvm.sh"
-  command nvm "$@"
-}
-# Load bash-completion only if you actually use completion on nvm
-_nvm_completion() {
-  [ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \
-    . "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"
-}
-zle -N _nvm_completion 2>/dev/null || true
-
-
 fzf_history() { eval "$(history | fzf +s --tac | sed 's/ *[0-9]* *//')"; }
 
 alias nconf='jumpDir=$(pwd) && cd ~/.config/nvim/ && nvim init.lua && cd $jumpDir && unset jumpDir'
@@ -162,3 +148,9 @@ _cached_init starship starship init zsh
 
 # Maven GitHub Packages (~/.m2/settings.xml)
 export GH_PACKAGES_TOKEN="$(env -u GH_TOKEN -u GITHUB_TOKEN gh auth token 2>/dev/null)"
+
+# Node versions per project (.node-version, .nvmrc or engines.node), switched on cd.
+# Not cached like the inits above: the output holds a per-shell path.
+if command -v fnm >/dev/null 2>&1; then
+  eval "$(fnm env --use-on-cd --version-file-strategy=recursive --resolve-engines)"
+fi

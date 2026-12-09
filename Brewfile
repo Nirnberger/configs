@@ -41,7 +41,7 @@ brew "eza"
 brew "bat"
 brew "git-delta"
 brew "starship"
-brew "nvm"
+brew "fnm"
 brew "zsh-autosuggestions"
 
 cask "font-jetbrains-mono-nerd-font"
