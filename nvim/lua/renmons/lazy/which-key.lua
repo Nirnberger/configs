@@ -53,6 +53,8 @@ return {
 			{ "<leader>d", "<Nop>", group = "debug" }, -- <Nop>: a mistyped <leader>d... must not run as a delete
 			{ "<leader>f", group = "find" },
 			{ "<leader>g", group = "git" },
+			{ "<leader>gd", group = "diff" },
+			{ "<leader>gc", group = "conflict (in diffview)" },
 			{ "<leader>j", group = "java" },
 			{ "<leader>n", group = "notes / tree / search" },
 			{ "<leader>q", group = "sessions" },

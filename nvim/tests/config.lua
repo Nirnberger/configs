@@ -73,6 +73,29 @@ end
 check(#duplicates == 0, "duplicate keymaps: " .. vim.inspect(duplicates))
 check(#no_desc == 0, "<leader> maps without desc: " .. vim.inspect(no_desc))
 
+-- diff keys live under <leader>gd; the old flat ones are gone, and no <leader> map is a
+-- prefix of another (which-key would wait for a timeout before running the shorter one)
+for _, k in ipairs({ "dd", "dc", "dm", "dx", "dh", "dH" }) do
+	check(vim.fn.maparg("<leader>g" .. k, "n") ~= "", "<leader>g" .. k .. " mapped")
+end
+for _, k in ipairs({ "v", "V", "c", "C", "m", "h", "H", "x", "d", "D" }) do
+	check(vim.fn.maparg("<leader>g" .. k, "n") == "", "old <leader>g" .. k .. " removed")
+end
+local leader_maps, prefixes = {}, {}
+for _, m in ipairs(vim.fn.maplist()) do
+	if m.buffer == 0 and m.mode:find("n") and m.lhs:sub(1, 7) == "<Space>" and m.rhs ~= "<Nop>" then
+		table.insert(leader_maps, m.lhs)
+	end
+end
+for _, a in ipairs(leader_maps) do
+	for _, b in ipairs(leader_maps) do
+		if a ~= b and b:sub(1, #a) == a then
+			table.insert(prefixes, a .. " shadows " .. b)
+		end
+	end
+end
+check(#prefixes == 0, "prefix-colliding <leader> maps: " .. vim.inspect(prefixes))
+
 -- whitespace trim on save skips buffers that can't be changed instead of raising E21
 -- (last: writing lazy-loads conform)
 vim.cmd("enew")
@@ -135,6 +158,72 @@ if written then
 end
 check(foreign_content == "trailing  ", "foreign file written unchanged: " .. vim.inspect(foreign_content))
 vim.fn.delete(tmp, "rf")
+
+-- gitsigns' per-file diff maps sit in the same <leader>gd group
+vim.cmd("edit " .. vim.fn.fnameescape(vim.fn.stdpath("config") .. "/init.lua"))
+check(
+	vim.wait(5000, function()
+		return vim.fn.maparg("<leader>gdi", "n") ~= ""
+	end),
+	"gitsigns maps <leader>gdi"
+)
+check(vim.fn.maparg("<leader>gdp", "n") ~= "", "gitsigns maps <leader>gdp")
+check(vim.fn.maparg("<leader>gd", "n") == "", "gitsigns no longer maps <leader>gd")
+
+-- diffview: in-view keys stay out of the global <leader> groups (e, b, c = code) and every
+-- diff window is labelled with its side and revision
+vim.cmd("Lazy load diffview.nvim")
+local dv_keys = require("diffview.config").get_config().keymaps
+for _, panel in ipairs({ "view", "file_panel", "file_history_panel" }) do
+	local lhs = {}
+	for _, km in ipairs(dv_keys[panel]) do
+		lhs[km[2]] = true
+		if km[2]:find("^<leader>") then
+			check(km[2]:find("^<leader>g") ~= nil, "diffview " .. panel .. " map outside <leader>g: " .. km[2])
+		end
+	end
+	for _, want in ipairs({ "q", "]f", "[f", "<leader>gdf" }) do
+		check(lhs[want], "diffview " .. panel .. " maps " .. want)
+	end
+end
+
+local repo = vim.fn.tempname()
+local function git(...)
+	local res =
+		vim.system(vim.list_extend({ "git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t" }, { ... })):wait()
+	assert(res.code == 0, table.concat({ ... }, " ") .. ": " .. res.stderr)
+end
+vim.fn.mkdir(repo, "p")
+git("init", "-q")
+vim.fn.writefile({ "one" }, repo .. "/f.txt")
+git("add", ".")
+git("commit", "-qm", "first")
+vim.fn.writefile({ "two" }, repo .. "/f.txt")
+git("commit", "-qam", "second 100%")
+vim.cmd("DiffviewOpen -C=" .. vim.fn.fnameescape(repo) .. " HEAD^!")
+local function winbars()
+	local bars = {}
+	for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+		if vim.wo[w].winbar ~= "" then
+			table.insert(bars, vim.wo[w].winbar)
+		end
+	end
+	return bars
+end
+vim.wait(5000, function()
+	return #winbars() == 2
+end)
+local bars = winbars()
+check(
+	#bars == 2 and bars[1]:find("OLD", 1, true) and bars[1]:find('HEAD~1 · %x+ "first"'),
+	"old side: " .. vim.inspect(bars[1])
+)
+check(
+	#bars == 2 and bars[2]:find("NEW", 1, true) and bars[2]:find('HEAD · %x+ "second 100%%%%"'),
+	"new side: " .. vim.inspect(bars[2])
+)
+vim.cmd("DiffviewClose")
+vim.fn.delete(repo, "rf")
 
 if failures > 0 then
 	print(("%d/%d config checks failed"):format(failures, checks))

@@ -36,10 +36,10 @@ return {
 					gs.blame_line({ full = true })
 				end, "Blame line")
 				map("n", "<leader>gB", gs.toggle_current_line_blame, "Toggle inline blame")
-				map("n", "<leader>gd", gs.diffthis, "Diff against index")
-				map("n", "<leader>gD", function()
+				map("n", "<leader>gdi", gs.diffthis, "Diff this file vs index")
+				map("n", "<leader>gdp", function()
 					gs.diffthis("HEAD~1")
-				end, "Diff against last commit")
+				end, "Diff this file vs HEAD~1")
 			end,
 		},
 	},

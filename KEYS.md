@@ -100,13 +100,33 @@ A *hunk* is one block of changed lines; the coloured bar in the left column mark
 | `<leader>gs` / `gr` | Stage / undo the hunk (works on a selection too) |
 | `<leader>gS` / `gR` | Stage / undo the whole file |
 | `<leader>gb` / `gB` | Blame this line / blame inline for every line |
-| `<leader>gd` | Diff against the staged version |
-| `<leader>gD` | Diff against the last commit (`HEAD~1`) |
-| `<leader>gv` / `gV` | Diffview: all changes side by side / close it |
-| `<leader>gc` | Diffview: the last commit |
-| `<leader>gm` | Diffview: this branch vs `origin/main` |
-| `<leader>gh` / `gH` | Commit history of this file / of the repo (Enter opens a commit's diff) |
 | `<leader>gl` / `gf` | lazygit log / lazygit for this file's repo |
+
+#### Diff (`<leader>gd`)
+
+Diffview opens side-by-side diffs in a new tab. Each window's top bar says which side it is: `◀ OLD` / `NEW ▶` with the revision (`Working tree`, `Index (staged)` or `HEAD~1 · a1b2c3d "subject"`); in a merge `OURS` / `THEIRS` / `BASE` / `RESULT`.
+
+| Key | What |
+| --- | --- |
+| `<leader>gdd` | All working tree changes; again closes the view |
+| `<leader>gdc` | The last commit (`HEAD^!`: `HEAD~1` vs `HEAD`) |
+| `<leader>gdm` | This branch vs `origin/main` (since the merge base) |
+| `<leader>gdx` | Only the files with merge conflicts |
+| `<leader>gdh` / `gdH` | Commit history of this file / of the repo (Enter opens a commit's diff) |
+| `<leader>gdi` / `gdp` | This file only, in place: vs the staged version / vs `HEAD~1` |
+
+Inside a diffview:
+
+| Key | What |
+| --- | --- |
+| `q` (or `:q`) | Close the whole view |
+| `]f` / `[f` | Next / previous file (also `<Tab>` / `<S-Tab>`) |
+| `<leader>gdf` / `gdt` | Focus / toggle the file panel |
+| `]x` / `[x` | Next / previous conflict |
+| `<leader>gco` / `gct` / `gcb` / `gca` | Conflict: take OURS / THEIRS / BASE / all (`dx`: none) |
+| `<leader>gcO` / `gcT` / `gcB` / `gcA` | Same for every conflict in the file (`dX`: none) |
+| `-` | File panel: stage / unstage the file |
+| `g?` | All diffview keys |
 
 ### Debug (`<leader>d`)
 
