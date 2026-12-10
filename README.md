@@ -8,7 +8,6 @@ so the other apps' config dirs never get committed.
 | `nvim/` | Neovim (lazy.nvim, plugins pinned in `lazy-lock.json`) |
 | `tmux/` | tmux, plugins via TPM (installed, not committed) |
 | `ghostty/` | Ghostty terminal (installed by the `Brewfile`) |
-| `alacritty/` | Alacritty terminal, optional (see the note in `Brewfile`) |
 | `zsh/` | `.zshrc`, symlinked to `~/.zshrc` by `install.sh` |
 
 All key bindings: [KEYS.md](KEYS.md).
