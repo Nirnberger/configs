@@ -70,9 +70,7 @@ fpath=(~/.zsh/completions $fpath)
 
 # Machine-local config, not in this repo: work setup (AWS, company tokens), secrets.
 # Loaded before tmux starts, so every tmux pane inherits what it exports.
-[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
-for f in ~/.zshrc.d/*.zsh(N); do source $f; done
-unset f
+[[ -f ${${(%):-%x}:A:h}/local.zsh ]] && source ${${(%):-%x}:A:h}/local.zsh
 
 # tmux on startup in the real terminals, one session per terminal window (see the file)
 source ${${(%):-%x}:A:h}/tmux-autostart.zsh

@@ -44,7 +44,7 @@ Then:
 
 | File | What |
 | --- | --- |
-| `init.lua` | entry point: loads the modules below, then `~/.config/nvim-local/*.lua` |
+| `init.lua` | entry point: loads the modules below, then `nvim/local.lua` if present |
 | `options.lua` | every `vim.opt` / `vim.g` (leader, editing, clipboard, `exrc`, Nerd Font flag) |
 | `keymaps.lua` | global keymaps only |
 | `ui.lua` | tab bar, mode cursor, highlights derived from the active colourscheme |
@@ -113,16 +113,22 @@ window). Both run on private sockets and never touch the real tmux server.
 ## Machine-specific config
 
 The repo holds only what every Mac shares. Work tools, company tokens, secrets and tools that are
-installed on one machine only (extra `PATH` entries, SDK env scripts) live outside it:
+installed on one machine only (extra `PATH` entries, SDK env scripts) go into a `local.<ext>` file
+next to the shared config of that tool. `.gitignore` ignores every `local.*`, so they never get
+committed:
 
 | File | Loaded by |
 | --- | --- |
-| `~/.zshrc.local`, `~/.zshrc.d/*.zsh` | `.zshrc`, before tmux starts (tmux panes inherit the exports) |
-| `~/.config/nvim-local/*.lua` | nvim at startup |
-| `~/.config/sesh/local.toml` | the project switcher (`prefix F` adds projects there) |
-| `~/.config/git/private` | git, for commits in this repo: `[user]` name and email, included via `[includeIf "gitdir:~/.config/"]` in `~/.gitconfig` |
+| `zsh/local.zsh` | `.zshrc`, before tmux starts (tmux panes inherit the exports) |
+| `nvim/local.lua` | nvim at startup |
+| `sesh/local.toml` | the project switcher (`prefix F` adds projects there) |
+| `git/local.gitconfig` | git, via `[include]` in `git/config`: e.g. the work `[user]` name and email |
 
-All of them are optional; without them you get the plain shared setup.
+All of them are optional; without them you get the plain shared setup. There is no `~/.gitconfig`:
+git reads `git/config` as the global config, so `git config --global …` writes into the repo; put
+machine settings into `git/local.gitconfig` with `git config -f ~/.config/git/local.gitconfig …`.
+Commits in this repo use the private name and email from its own `.git/config`
+(`git -C ~/.config config user.email …`; `install.sh` reminds you if it's missing).
 
 ## Project-local nvim settings
 

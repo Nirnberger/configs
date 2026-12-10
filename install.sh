@@ -70,4 +70,10 @@ else
   echo "  Re-run ./install.sh afterwards."
 fi
 
+# Commits in this repo use its own identity (.git/config); the work one goes into git/local.gitconfig
+if [ -z "$(git -C "$CONFIG_DIR" config --local user.email || true)" ]; then
+  echo "Set the name and email for commits in this repo:"
+  echo "  git -C ~/.config config user.name '...' && git -C ~/.config config user.email '...'"
+fi
+
 echo "Done. Treesitter compiles its parsers the first time you open a file in nvim."

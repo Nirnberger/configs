@@ -33,3 +33,6 @@
 	tool = nvimdiff
 [difftool]
 	prompt = false
+# Machine-local settings (work identity, tools on one Mac only), not in the repo
+[include]
+	path = local.gitconfig

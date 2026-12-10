@@ -6,10 +6,11 @@ require("renmons.diagnostics").setup()
 require("renmons.lazy_init")
 require("renmons.autocmds")
 
--- Machine-local extras, not in this repo (e.g. work tools): ~/.config/nvim-local/*.lua
-for _, file in ipairs(vim.fn.glob(vim.fn.stdpath("config") .. "-local/*.lua", false, true)) do
-	local ok, err = pcall(dofile, file)
+-- Machine-local extras, not in this repo (e.g. work tools): ~/.config/nvim/local.lua
+local local_file = vim.fn.stdpath("config") .. "/local.lua"
+if vim.uv.fs_stat(local_file) then
+	local ok, err = pcall(dofile, local_file)
 	if not ok then
-		vim.notify("nvim-local: " .. err, vim.log.levels.ERROR)
+		vim.notify("nvim/local.lua: " .. err, vim.log.levels.ERROR)
 	end
 end
