@@ -24,7 +24,10 @@ function M.check()
 		vim.health.error("Neovim 0.11+ is required (vim.lsp.config, vim.diagnostic.config)")
 	end
 
-	vim.health.info("clipboard: " .. (vim.o.clipboard ~= "" and vim.o.clipboard or "off (no reachable clipboard)"))
+	local provider = type(vim.g.clipboard) == "table" and (" via " .. vim.g.clipboard.name) or ""
+	vim.health.info(
+		"clipboard: " .. (vim.o.clipboard ~= "" and vim.o.clipboard .. provider or "off (no reachable clipboard)")
+	)
 	vim.health.info("Nerd Font glyphs: " .. (vim.g.have_nerd_font and "on" or "off (NVIM_NERD_FONT=0)"))
 
 	local mason = util.mason_path()

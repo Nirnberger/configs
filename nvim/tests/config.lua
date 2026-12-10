@@ -341,6 +341,32 @@ local reused = terminal_win_cmd()
 ok, err = start_in(reused, { "true" })
 check(reused == console and ok, "dap console reused after its job exited: " .. tostring(err))
 
+-- over SSH yanks go out as OSC 52; p must not wait for the terminal to answer
+local ssh_file, ssh_out = vim.fn.tempname(), vim.fn.tempname()
+vim.fn.writefile({ "one", "two" }, ssh_file)
+local ssh_env = vim.fn.environ()
+ssh_env.SSH_TTY = "/dev/null"
+local ssh_run = vim
+	.system({
+		vim.v.progpath,
+		"--headless",
+		ssh_file,
+		"+lua local r = { vim.g.clipboard and vim.g.clipboard.name or 'none', vim.o.clipboard }"
+			.. " vim.cmd('normal! p') vim.cmd('normal! Gyyp')"
+			.. " vim.list_extend(r, vim.api.nvim_buf_get_lines(0, 0, -1, false))"
+			.. " vim.fn.writefile(r, '"
+			.. ssh_out
+			.. "') vim.cmd('qa!')",
+	}, { env = ssh_env, clear_env = true })
+	:wait(20000)
+local ssh_result = vim.fn.filereadable(ssh_out) == 1 and vim.fn.readfile(ssh_out) or {}
+check(
+	vim.deep_equal(ssh_result, { "OSC 52", "unnamedplus", "one", "two", "two" }),
+	"ssh clipboard: " .. vim.inspect(ssh_result) .. " " .. tostring(ssh_run.stderr)
+)
+vim.fn.delete(ssh_file)
+vim.fn.delete(ssh_out)
+
 if failures > 0 then
 	print(("%d/%d config checks failed"):format(failures, checks))
 	os.exit(1)

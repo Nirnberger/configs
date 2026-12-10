@@ -151,4 +151,6 @@ The nvim config uses Nerd Font glyphs (oil folders, completion kinds, which-key,
 On a machine without a patched font set `NVIM_NERD_FONT=0` (or `LC_NERD_FONT=0`): oil,
 completion, which-key, lualine, todo signs and markdown rendering fall back to ASCII.
 Clipboard is only wired to the system clipboard when one is reachable (local Mac, X11 or
-Wayland), so yanks in a bare SSH or container session do not fail.
+Wayland), so yanks in a bare container session do not fail. Over SSH, yanks travel back as
+OSC 52 (through tmux with `set-clipboard on`) into the local clipboard; `p` there pastes the
+last yank of that nvim, `Cmd V` the local clipboard.

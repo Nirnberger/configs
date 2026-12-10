@@ -65,20 +65,47 @@ local nerd = vim.env.NVIM_NERD_FONT or vim.env.LC_NERD_FONT
 vim.g.have_nerd_font = not (nerd == "0" or nerd == "false")
 
 -- Yank to the system clipboard, but only when one is really reachable.
--- In an SSH session or container without a clipboard every yank would fail.
+-- In a container without a clipboard every yank would fail.
 local function clipboard_reachable()
 	if vim.fn.has("mac") == 1 then
 		return vim.fn.executable("pbcopy") == 1
-	end
-	if (vim.env.SSH_TTY or "") ~= "" or (vim.env.SSH_CONNECTION or "") ~= "" then
-		return false
 	end
 	if vim.env.WAYLAND_DISPLAY then
 		return vim.fn.executable("wl-copy") == 1
 	end
 	return vim.env.DISPLAY ~= nil and (vim.fn.executable("xclip") == 1 or vim.fn.executable("xsel") == 1)
 end
-if clipboard_reachable() then
+
+-- Over SSH yanks go back to the local terminal as OSC 52 (through tmux with
+-- set-clipboard on) and land in the Mac clipboard. Reading the clipboard that
+-- way blocks or gets refused, so p pastes this nvim's last yank; Cmd V pastes
+-- the Mac clipboard.
+local function osc52_clipboard()
+	local osc52 = require("vim.ui.clipboard.osc52")
+	local last = {}
+	local function copy(reg)
+		local send = osc52.copy(reg)
+		return function(lines, regtype)
+			last[reg] = { lines, regtype }
+			send(lines)
+		end
+	end
+	local function paste(reg)
+		return function()
+			return last[reg] or { { "" }, "v" }
+		end
+	end
+	return {
+		name = "OSC 52",
+		copy = { ["+"] = copy("+"), ["*"] = copy("*") },
+		paste = { ["+"] = paste("+"), ["*"] = paste("*") },
+	}
+end
+
+if (vim.env.SSH_TTY or "") ~= "" or (vim.env.SSH_CONNECTION or "") ~= "" then
+	vim.g.clipboard = osc52_clipboard()
+	vim.opt.clipboard = "unnamedplus"
+elseif clipboard_reachable() then
 	vim.opt.clipboard = "unnamedplus"
 end
 
