@@ -77,6 +77,11 @@ nvim --headless "+lua dofile('nvim/tests/config.lua')" +qa
 nvim "+checkhealth renmons"
 ```
 
+CI (`.github/workflows/shell.yml`) runs when `zsh/`, `install.sh` or `tmux/scripts/` change:
+`zsh -n zsh/.zshrc`, `shellcheck install.sh tmux/scripts/*.sh` and
+`zsh zsh/tests/tmux-autostart.zsh` (terminal windows that start together each get their own tmux
+session; runs on private sockets, never touches the real tmux server).
+
 ## Adding a plugin
 
 1. Add one spec file `nvim/lua/renmons/lazy/<name>.lua`. Always give it a trigger (`event`, `cmd`,

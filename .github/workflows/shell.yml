@@ -14,8 +14,11 @@ jobs:
 
       - name: zshrc syntax
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+          sudo apt-get update -qq && sudo apt-get install -y -qq zsh tmux
           zsh -n zsh/.zshrc
+
+      - name: tmux autostart
+        run: zsh zsh/tests/tmux-autostart.zsh
 
       - name: shellcheck
         run: shellcheck install.sh tmux/scripts/*.sh
