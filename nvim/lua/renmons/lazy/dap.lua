@@ -234,6 +234,25 @@ return {
 			})
 			require("nvim-dap-virtual-text").setup({})
 
+			-- dap-ui hands nvim-dap its console buffer for "runInTerminal". After the first run
+			-- that buffer is a terminal, and jobstart(term) refuses it unless 'modified' is
+			-- reset; nvim-dap only does that for buffers whose job has exited. Running a test
+			-- again while the previous one still runs (<leader>jt restarts it) failed with
+			-- "requires unmodified buffer". Still running: a fresh buffer for this run.
+			local console_buf = dap.defaults.fallback.terminal_win_cmd
+			dap.defaults.fallback.terminal_win_cmd = function()
+				local buf = console_buf()
+				if vim.bo[buf].buftype ~= "terminal" then
+					return buf
+				end
+				local job = vim.b[buf].terminal_job_id
+				if job and vim.fn.jobwait({ job }, 0)[1] == -1 then
+					return vim.api.nvim_create_buf(false, true)
+				end
+				vim.bo[buf].modified = false
+				return buf
+			end
+
 			-- open the UI when a session starts; it stays open after the program ends so the last
 			-- state can still be read (<leader>du closes it)
 			dap.listeners.after.event_initialized["dapui"] = function()

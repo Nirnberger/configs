@@ -323,6 +323,24 @@ check(require("renmons.diff").take_note() == nil, "note is used by one view only
 vim.cmd("DiffviewClose")
 vim.fn.delete(repo, "rf")
 
+-- runInTerminal reuses dap-ui's console: a second run (<leader>jt again while the
+-- test still runs, and later runs) must still be able to start its terminal job
+require("lazy").load({ plugins = { "nvim-dap" } })
+local terminal_win_cmd = require("dap").defaults.fallback.terminal_win_cmd
+local function start_in(buf, cmd)
+	return pcall(vim.api.nvim_buf_call, buf, function()
+		vim.fn.jobstart(cmd, { term = true })
+	end)
+end
+local console = terminal_win_cmd()
+check(start_in(console, { "sleep", "2" }), "dap console starts the first terminal job")
+local ok, err = start_in(terminal_win_cmd(), { "true" })
+check(ok, "dap terminal while the console job still runs: " .. tostring(err))
+vim.fn.jobwait({ vim.b[console].terminal_job_id }, 5000)
+local reused = terminal_win_cmd()
+ok, err = start_in(reused, { "true" })
+check(reused == console and ok, "dap console reused after its job exited: " .. tostring(err))
+
 if failures > 0 then
 	print(("%d/%d config checks failed"):format(failures, checks))
 	os.exit(1)
