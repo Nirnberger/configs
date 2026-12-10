@@ -23,7 +23,13 @@
 	prune = true
 [rebase]
 	autoStash = true
+	autoSquash = true
+[pull]
+	rebase = merges
 [rerere]
 	enabled = true
 [diff]
 	algorithm = histogram
+	tool = nvimdiff
+[difftool]
+	prompt = false
