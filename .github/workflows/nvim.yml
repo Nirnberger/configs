@@ -2,18 +2,15 @@ name: nvim
 
 on:
   push:
-    paths: ["nvim/**", ".github/workflows/nvim.yml"]
+    paths: ["nvim/**", "check", ".github/workflows/nvim.yml"]
   pull_request:
-    paths: ["nvim/**", ".github/workflows/nvim.yml"]
+    paths: ["nvim/**", "check", ".github/workflows/nvim.yml"]
 
 jobs:
   check:
     runs-on: ubuntu-latest
     # a headless nvim waiting for input would otherwise hold the runner for 6 hours
     timeout-minutes: 15
-    env:
-      # the repo *is* ~/.config, so nvim/ is found without copying anything
-      XDG_CONFIG_HOME: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v7
 
@@ -23,32 +20,11 @@ jobs:
           # same version as Homebrew on the Macs; bump together with `brew upgrade neovim`
           version: v0.12.7
 
-      - name: formatting
+      - name: install stylua
         uses: JohnnyMorganz/stylua-action@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           version: latest
-          args: --check nvim/lua nvim/tests
+          args: false
 
-      - name: lua files compile
-        run: |
-          nvim --headless \
-            "+lua for _, f in ipairs(vim.fn.glob('nvim/**/*.lua', false, true)) do local chunk, err = loadfile(f); assert(chunk, f .. ': ' .. tostring(err)) end" +qa
-
-      - name: plugins match lazy-lock.json
-        run: |
-          nvim --headless "+Lazy! restore" +qa
-          git diff --exit-code -- nvim/lazy-lock.json
-
-      - name: spell unit checks
-        run: nvim --headless --clean -l nvim/tests/spell.lua
-
-      - name: completion plugin sets up
-        run: |
-          nvim --headless \
-            "+lua require('lazy').load({ plugins = { 'blink.cmp' } })" \
-            "+lua vim.wait(60000, function() return package.loaded['blink.cmp.completion'] ~= nil end)" \
-            "+lua assert(package.loaded['blink.cmp.completion'], 'blink.cmp did not finish setup')" +qa
-
-      - name: config loads, stays lazy
-        run: nvim --headless "+lua dofile('nvim/tests/config.lua')" +qa
+      - run: ./check nvim

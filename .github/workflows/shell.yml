@@ -2,9 +2,9 @@ name: shell
 
 on:
   push:
-    paths: ["zsh/**", "install.sh", "tmux/scripts/**", "tmux/tmux.conf", "tmux/tests/**", ".github/workflows/shell.yml"]
+    paths: ["zsh/**", "install.sh", "tmux/scripts/**", "tmux/tmux.conf", "tmux/tests/**", "check", ".github/workflows/shell.yml"]
   pull_request:
-    paths: ["zsh/**", "install.sh", "tmux/scripts/**", "tmux/tmux.conf", "tmux/tests/**", ".github/workflows/shell.yml"]
+    paths: ["zsh/**", "install.sh", "tmux/scripts/**", "tmux/tmux.conf", "tmux/tests/**", "check", ".github/workflows/shell.yml"]
 
 jobs:
   check:
@@ -12,16 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: zshrc syntax
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq zsh tmux
-          zsh -n zsh/.zshrc && zsh -n zsh/tmux-autostart.zsh
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh tmux
 
-      - name: tmux autostart
-        run: zsh zsh/tests/tmux-autostart.zsh
-
-      - name: tmux detach-on-destroy
-        run: zsh tmux/tests/detach-on-destroy.zsh
-
-      - name: shellcheck
-        run: shellcheck install.sh tmux/scripts/*.sh
+      - run: ./check shell

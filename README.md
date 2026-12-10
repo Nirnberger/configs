@@ -57,32 +57,32 @@ Then:
 
 ## Checks
 
-CI (`.github/workflows/nvim.yml`) runs when `nvim/` changes:
+`./check` runs every check; `./check nvim`, `./check shell` or `./check health` run one group.
+It runs all steps of a group and lists the failed ones at the end. CI calls the same script:
+`.github/workflows/nvim.yml` runs `./check nvim` when `nvim/` changes, `.github/workflows/shell.yml`
+runs `./check shell` when `zsh/`, `install.sh`, `tmux/tmux.conf`, `tmux/scripts/` or `tmux/tests/`
+change (both also when `check` itself changes).
 
-- `stylua --check nvim/lua nvim/tests`
-- every Lua file compiles (`loadfile`)
-- `:Lazy! restore` must not change `nvim/lazy-lock.json`
-- the spell unit checks in `nvim/tests/spell.lua`
-- blink.cmp finishes `setup()`
-- `nvim/tests/config.lua`: startup without errors, colourscheme, tab bar, diagnostics toggle,
-  spell rules, no heavy plugin loaded at startup, no duplicate global keymaps, and every
-  `<leader>` map has a description for which-key
+- `nvim`:
+  - `stylua --check nvim/lua nvim/tests`
+  - every Lua file compiles (`loadfile`)
+  - `:Lazy! restore` must not change `nvim/lazy-lock.json`
+  - the spell unit checks in `nvim/tests/spell.lua`
+  - blink.cmp finishes `setup()`
+  - `nvim/tests/config.lua`: startup without errors, colourscheme, tab bar, diagnostics toggle,
+    spell rules, no heavy plugin loaded at startup, no duplicate global keymaps, and every
+    `<leader>` map has a description for which-key
+- `shell`:
+  - `zsh -n` on the zsh files and tests
+  - `zsh/tests/tmux-autostart.zsh` (`zsh/tmux-autostart.zsh`: terminal windows that start together
+    each get their own tmux session, detached sessions are reused)
+  - `tmux/tests/detach-on-destroy.zsh` (closing a session's last pane closes only that terminal
+    window)
+  - `shellcheck check install.sh tmux/scripts/*.sh`
 
-Locally the same, plus an environment report:
-
-```bash
-stylua --check nvim/lua nvim/tests
-nvim --headless --clean -l nvim/tests/spell.lua
-nvim --headless "+lua dofile('nvim/tests/config.lua')" +qa
-nvim "+checkhealth renmons"
-```
-
-CI (`.github/workflows/shell.yml`) runs when `zsh/`, `install.sh`, `tmux/tmux.conf`, `tmux/scripts/`
-or `tmux/tests/` change: `zsh -n` on both zsh files, `shellcheck install.sh tmux/scripts/*.sh`,
-`zsh zsh/tests/tmux-autostart.zsh` (`zsh/tmux-autostart.zsh`: terminal windows that start together
-each get their own tmux session, detached sessions are reused) and
-`zsh tmux/tests/detach-on-destroy.zsh` (closing a session's last pane closes only that terminal
-window). Both run on private sockets and never touch the real tmux server.
+  The tmux tests run on private sockets and never touch the real tmux server.
+- `health` (local only): `:checkhealth renmons`, an environment report that fails on errors.
+  `nvim "+checkhealth renmons"` shows it interactively.
 
 ## Adding a plugin
 

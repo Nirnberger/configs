@@ -5,6 +5,7 @@
 !KEYS.md
 !Brewfile
 !install.sh
+!check
 !starship.toml
 !.editorconfig
 !.gitattributes

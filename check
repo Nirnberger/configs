@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Every check of this repo, locally and in CI (.github/workflows/*.yml call the subcommands).
+# Usage: ./check [nvim|shell|health]...   (no argument: all three)
+#   nvim    stylua, Lua compiles, lazy-lock.json, spell unit checks, blink.cmp, config tests
+#   shell   zsh -n, tmux tests (private sockets, never the real server), shellcheck
+#   health  :checkhealth renmons (environment report; fails on errors)
+# Runs every step of a group and lists the failed ones at the end.
+set -uo pipefail
+
+cd "$(dirname "$0")" || exit 1
+# the repo *is* ~/.config; this also holds in CI, where it is checked out elsewhere
+export XDG_CONFIG_HOME="$PWD"
+
+failed=()
+step() { # step <name> <command...>
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::group::$1"; else echo "== $1"; fi
+  "${@:2}" || failed+=("$1")
+  echo
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::endgroup::"; fi
+}
+
+stylua_bin() {
+  command -v stylua || { [ -x "$HOME/.local/share/nvim/mason/bin/stylua" ] && echo "$HOME/.local/share/nvim/mason/bin/stylua"; }
+}
+
+# nvim exits 0 even when a +lua command errors, so turn errors into exit code 1
+nvim_lua() { # nvim_lua <lua code> (runs with the full config)
+  nvim --headless "+lua local ok, err = pcall(function() $1 end) if not ok then io.stderr:write(tostring(err), '\n') os.exit(1) end" +qa
+}
+
+lua_compiles() {
+  nvim_lua "for _, f in ipairs(vim.fn.glob('nvim/**/*.lua', false, true)) do assert(loadfile(f)) end"
+}
+
+lock_matches() {
+  nvim --headless "+Lazy! restore" +qa && git diff --exit-code -- nvim/lazy-lock.json
+}
+
+blink_sets_up() {
+  nvim_lua "require('lazy').load({ plugins = { 'blink.cmp' } })
+    vim.wait(60000, function() return package.loaded['blink.cmp.completion'] ~= nil end)
+    assert(package.loaded['blink.cmp.completion'], 'blink.cmp did not finish setup')"
+}
+
+health() {
+  local report
+  report=$(mktemp)
+  nvim --headless "+checkhealth renmons" "+w! $report" +qa >/dev/null 2>&1
+  cat "$report"
+  ! grep -q "ERROR" "$report"
+  local rc=$?
+  rm -f "$report"
+  return $rc
+}
+
+check_nvim() {
+  local stylua
+  if stylua=$(stylua_bin); then
+    step "stylua" "$stylua" --check nvim/lua nvim/tests
+  else
+    echo "stylua not found (brew install stylua, or :MasonInstall stylua)"
+    failed+=("stylua")
+  fi
+  step "lua files compile" lua_compiles
+  step "plugins match lazy-lock.json" lock_matches
+  step "spell unit checks" nvim --headless --clean -l nvim/tests/spell.lua
+  step "completion plugin sets up" blink_sets_up
+  step "config loads, stays lazy" nvim --headless "+lua dofile('nvim/tests/config.lua')" +qa
+}
+
+check_shell() {
+  step "zsh syntax" sh -c 'for f in zsh/.zshrc zsh/tmux-autostart.zsh zsh/tests/*.zsh tmux/tests/*.zsh; do zsh -n "$f" || exit 1; done'
+  step "tmux autostart" zsh zsh/tests/tmux-autostart.zsh
+  step "tmux detach-on-destroy" zsh tmux/tests/detach-on-destroy.zsh
+  step "shellcheck" shellcheck check install.sh tmux/scripts/*.sh
+}
+
+[ $# -eq 0 ] && set -- nvim shell health
+for group in "$@"; do
+  case $group in
+    nvim) check_nvim ;;
+    shell) check_shell ;;
+    health) step "checkhealth renmons" health ;;
+    *)
+      echo "unknown check: $group (nvim, shell or health)" >&2
+      exit 2
+      ;;
+  esac
+done
+
+if [ ${#failed[@]} -gt 0 ]; then
+  printf 'FAILED: %s\n' "${failed[@]}"
+  exit 1
+fi
+echo "all checks passed"
