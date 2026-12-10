@@ -32,15 +32,12 @@ keybind = cmd+7=text:\x007
 keybind = cmd+8=text:\x008
 keybind = cmd+9=text:\x009
 
-# Cmd t: new tmux window (prefix c). Cmd Shift [ / ]: previous / next tmux window
-# (prefix Ctrl p / Ctrl n from tmux-sensible; prefix p is the scratch popup).
-# bracket_left/right are the physical keys (Ü and + on the German layout, where the
-# characters [ ] need Option); the character variants replace Ghostty's tab defaults.
+# Cmd t: new tmux window (prefix c). Ctrl Tab / Ctrl Shift Tab: next / previous tmux window
+# (prefix Ctrl n / Ctrl p from tmux-sensible; prefix p is the scratch popup). These replace
+# Ghostty's tab keys; everything runs in tmux, so its tabs go unused.
 keybind = cmd+t=text:\x00c
-keybind = cmd+shift+bracket_left=text:\x00\x10
-keybind = cmd+shift+bracket_right=text:\x00\x0e
-keybind = cmd+shift+[=text:\x00\x10
-keybind = cmd+shift+]=text:\x00\x0e
+keybind = ctrl+tab=text:\x00\x0e
+keybind = ctrl+shift+tab=text:\x00\x10
 
 # built-in theme, see `ghostty +list-themes`
 theme = TokyoNight Storm
