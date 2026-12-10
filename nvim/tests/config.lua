@@ -254,6 +254,8 @@ local function oil_entries()
 	end
 	return names
 end
+-- (oil-git-status raced with buffers wiped by these switches, see the check further down)
+vim.cmd("messages clear")
 local oil_repo = vim.fn.tempname()
 vim.fn.mkdir(oil_repo, "p")
 oil_repo = vim.fn.resolve(oil_repo)
@@ -282,6 +284,24 @@ vim.fn.writefile({}, plain_dir .. "/ignored.log")
 vim.cmd("edit " .. vim.fn.fnameescape(plain_dir))
 wait_oil()
 check(oil_entries()["ignored.log"], "oil works outside git repos")
+
+-- oil-git-status must not fail when an oil buffer is gone before `git status` returns
+check(vim.g.oil_git_status_guarded == 2, "oil-git-status guards found")
+vim.api.nvim_create_autocmd("User", {
+	pattern = "OilEnter",
+	once = true,
+	callback = function(args)
+		vim.schedule(function()
+			pcall(vim.api.nvim_buf_delete, args.data.buf, { force = true })
+		end)
+	end,
+})
+vim.cmd("edit " .. vim.fn.fnameescape(plain_dir .. "/"))
+vim.cmd("edit " .. vim.fn.fnameescape(oil_repo .. "/"))
+vim.wait(1000)
+local oil_messages = vim.fn.execute("messages")
+check(not oil_messages:find("Invalid buffer", 1, true), "wiping an oil buffer early: " .. oil_messages)
+vim.cmd("silent! %bwipeout!")
 
 vim.fn.delete(oil_repo, "rf")
 vim.fn.delete(plain_dir, "rf")

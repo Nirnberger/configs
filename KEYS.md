@@ -90,7 +90,7 @@ Leader is `Space`, local leader is `,`.
 | `Enter` / `q` | Open the entry / close oil |
 | `g.` | Show gitignored files (`.git` and `.DS_Store` always stay hidden) |
 
-`nvim .` and `:e <folder>` open oil as well. Changes made outside nvim show up by themselves.
+`nvim .` and `:e <folder>` open oil as well. The two columns left of the names show the git status (index, working tree). Changes made outside nvim show up by themselves.
 
 Edit the list like text: rename a line = rename the file, `dd` = delete, cut and paste into another folder = move. Nothing happens until you `:w`. Deleted files go to the macOS Trash.
 

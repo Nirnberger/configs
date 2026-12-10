@@ -29,7 +29,11 @@ end
 
 return {
 	"stevearc/oil.nvim",
-	dependencies = { "nvim-tree/nvim-web-devicons" },
+	dependencies = {
+		"nvim-tree/nvim-web-devicons",
+		-- git status of each entry in two sign columns (index, working tree)
+		"refractalize/oil-git-status.nvim",
+	},
 	keys = {
 		{ "-", "<cmd>Oil<cr>", desc = "Parent folder (oil)" },
 		-- cursor lands on the current file
@@ -84,6 +88,8 @@ return {
 		skip_confirm_for_simple_edits = true,
 		delete_to_trash = true,
 		watch_for_changes = true,
+		-- two sign columns for oil-git-status
+		win_options = { signcolumn = "yes:2" },
 		view_options = {
 			-- dotfiles stay visible; gitignored entries are hidden until `g.`
 			show_hidden = false,
@@ -101,4 +107,28 @@ return {
 			["<C-l>"] = false,
 		},
 	},
+	config = function(_, opts)
+		require("oil").setup(opts)
+		local git_status = require("oil-git-status")
+		git_status.setup()
+		-- oil-git-status (a3e2ccb) writes signs into its buffer once `git status` returns and
+		-- refreshes buffers it marked on :w, without checking that the buffer still exists.
+		-- Deleting an oil buffer meanwhile (<leader>bd, session save) raises "Invalid buffer id".
+		-- Its helpers are locals, so guard them through refresh_buffer's upvalues.
+		for i = 1, math.huge do
+			local name, fn = debug.getupvalue(git_status.refresh_buffer, i)
+			if not name then
+				break
+			end
+			if name == "is_valid_oil_buffer" or name == "add_status_extmarks" then
+				debug.setupvalue(git_status.refresh_buffer, i, function(buf, ...)
+					if not vim.api.nvim_buf_is_valid(buf) then
+						return false
+					end
+					return fn(buf, ...)
+				end)
+				vim.g.oil_git_status_guarded = (vim.g.oil_git_status_guarded or 0) + 1
+			end
+		end
+	end,
 }
