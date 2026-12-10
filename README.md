@@ -77,11 +77,12 @@ nvim --headless "+lua dofile('nvim/tests/config.lua')" +qa
 nvim "+checkhealth renmons"
 ```
 
-CI (`.github/workflows/shell.yml`) runs when `zsh/`, `install.sh` or `tmux/scripts/` change:
-`zsh -n` on both zsh files, `shellcheck install.sh tmux/scripts/*.sh` and
+CI (`.github/workflows/shell.yml`) runs when `zsh/`, `install.sh`, `tmux/tmux.conf`, `tmux/scripts/`
+or `tmux/tests/` change: `zsh -n` on both zsh files, `shellcheck install.sh tmux/scripts/*.sh`,
 `zsh zsh/tests/tmux-autostart.zsh` (`zsh/tmux-autostart.zsh`: terminal windows that start together
-each get their own tmux session, detached sessions are reused; runs on private sockets, never
-touches the real tmux server).
+each get their own tmux session, detached sessions are reused) and
+`zsh tmux/tests/detach-on-destroy.zsh` (closing a session's last pane closes only that terminal
+window). Both run on private sockets and never touch the real tmux server.
 
 ## Adding a plugin
 

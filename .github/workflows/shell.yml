@@ -2,9 +2,9 @@ name: shell
 
 on:
   push:
-    paths: ["zsh/**", "install.sh", "tmux/scripts/**", ".github/workflows/shell.yml"]
+    paths: ["zsh/**", "install.sh", "tmux/scripts/**", "tmux/tmux.conf", "tmux/tests/**", ".github/workflows/shell.yml"]
   pull_request:
-    paths: ["zsh/**", "install.sh", "tmux/scripts/**", ".github/workflows/shell.yml"]
+    paths: ["zsh/**", "install.sh", "tmux/scripts/**", "tmux/tmux.conf", "tmux/tests/**", ".github/workflows/shell.yml"]
 
 jobs:
   check:
@@ -19,6 +19,9 @@ jobs:
 
       - name: tmux autostart
         run: zsh zsh/tests/tmux-autostart.zsh
+
+      - name: tmux detach-on-destroy
+        run: zsh tmux/tests/detach-on-destroy.zsh
 
       - name: shellcheck
         run: shellcheck install.sh tmux/scripts/*.sh

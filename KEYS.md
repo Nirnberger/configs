@@ -222,7 +222,7 @@ name on the left of the status bar turns orange.
 | `prefix c` or `Cmd t` | New window (`Cmd` only in Ghostty) |
 | `prefix 1…9` or `Cmd 1…9` | Go to window (`Cmd` only in Ghostty) |
 | `prefix Ctrl p` / `Ctrl n` or `Ctrl Shift Tab` / `Ctrl Tab` | Previous / next window (`Ctrl Tab` only in Ghostty) |
-| `prefix x` | Close pane |
+| `prefix x` | Close pane. Closing a session's last pane moves this window to a session no other window shows, otherwise closes only this terminal window |
 | `prefix h/j/k/l` | Go to pane (or `Ctrl h/j/k/l` without the prefix) |
 | `prefix H/J/K/L` | Resize pane (hold and repeat) |
 | `prefix <` / `>` | Resize left / right (in nvim: resizes the nvim split, like `Ctrl w <` / `>`) |
