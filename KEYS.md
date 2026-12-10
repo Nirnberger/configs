@@ -219,8 +219,9 @@ name on the left of the status bar turns orange.
 | Key | What |
 | --- | --- |
 | `prefix t` / `g` | Split side by side / top and bottom |
-| `prefix c` | New window |
+| `prefix c` or `Cmd t` | New window (`Cmd` only in Ghostty) |
 | `prefix 1…9` or `Cmd 1…9` | Go to window (`Cmd` only in Ghostty) |
+| `prefix Ctrl p` / `Ctrl n` or `Cmd Shift Ü` / `Cmd Shift +` | Previous / next window (`Cmd`: Ghostty, the keys where US `[` `]` sit) |
 | `prefix x` | Close pane |
 | `prefix h/j/k/l` | Go to pane (or `Ctrl h/j/k/l` without the prefix) |
 | `prefix H/J/K/L` | Resize pane (hold and repeat) |

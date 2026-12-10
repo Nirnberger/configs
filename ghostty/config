@@ -14,6 +14,8 @@ term = xterm-256color
 # zsh starts tmux with exec, so a detach closes the window; the app goes with it
 quit-after-last-window-closed = true
 
+mouse-hide-while-typing = true
+
 # macos-option-as-alt stays off: on the German layout ⌥5 and ⌥6 type [ and ]
 
 keybind = cmd+q=ignore
@@ -29,6 +31,16 @@ keybind = cmd+6=text:\x006
 keybind = cmd+7=text:\x007
 keybind = cmd+8=text:\x008
 keybind = cmd+9=text:\x009
+
+# Cmd t: new tmux window (prefix c). Cmd Shift [ / ]: previous / next tmux window
+# (prefix Ctrl p / Ctrl n from tmux-sensible; prefix p is the scratch popup).
+# bracket_left/right are the physical keys (Ü and + on the German layout, where the
+# characters [ ] need Option); the character variants replace Ghostty's tab defaults.
+keybind = cmd+t=text:\x00c
+keybind = cmd+shift+bracket_left=text:\x00\x10
+keybind = cmd+shift+bracket_right=text:\x00\x0e
+keybind = cmd+shift+[=text:\x00\x10
+keybind = cmd+shift+]=text:\x00\x0e
 
 # built-in theme, see `ghostty +list-themes`
 theme = TokyoNight Storm
