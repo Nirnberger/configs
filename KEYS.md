@@ -89,9 +89,9 @@ Leader is `Space`, local leader is `,`.
 | `<leader>nt` | Same as a floating window (toggle) |
 | `Enter` / `q` | Open the entry / close oil |
 
-`nvim .` and `:e <folder>` open oil as well.
+`nvim .` and `:e <folder>` open oil as well. Changes made outside nvim show up by themselves.
 
-Edit the list like text: rename a line = rename the file, `dd` = delete, cut and paste into another folder = move. Nothing happens until you `:w`.
+Edit the list like text: rename a line = rename the file, `dd` = delete, cut and paste into another folder = move. Nothing happens until you `:w`. Deleted files go to the macOS Trash.
 
 ### Git (`<leader>g`)
 

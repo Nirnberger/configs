@@ -54,6 +54,8 @@ return {
 		columns = vim.g.have_nerd_font and { "icon" } or {},
 		default_file_explorer = true,
 		skip_confirm_for_simple_edits = true,
+		delete_to_trash = true,
+		watch_for_changes = true,
 		view_options = { show_hidden = true },
 		keymaps = {
 			["q"] = "actions.close",
