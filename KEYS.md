@@ -96,7 +96,7 @@ Leader is `Space`, local leader is `,`.
 
 `nvim .` and `:e <folder>` open oil as well. The two columns left of the names show the git status (index, working tree). Changes made outside nvim show up by themselves.
 
-Edit the list like text: rename a line = rename the file, `dd` = delete, cut and paste into another folder = move. Nothing happens until you `:w`. Deleted files go to the macOS Trash.
+Edit the list like text: rename a line = rename the file, `dd` = delete, cut and paste into another folder = move. Nothing happens until you `:w`. Deleted files go to the macOS Trash. Renaming or moving a source file lets the language server fix imports and references (if it supports that, e.g. jdtls); files it changes are saved unless they had unsaved edits.
 
 ### Git (`<leader>g`)
 

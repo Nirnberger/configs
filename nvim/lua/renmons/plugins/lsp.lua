@@ -19,6 +19,14 @@ return {
 		},
 		-- Neovim 0.11+ sends its own LSP capabilities (snippets included), no cmp helper needed.
 		-- Diagnostic display (setup + <leader>ud) lives in lua/renmons/diagnostics.lua.
+		init = function()
+			-- oil sends workspace/willRenameFiles + didRenameFiles on renames and moves, so the
+			-- server fixes imports and references. Neovim itself declares them unsupported and
+			-- servers only offer them when the client does. At startup: java.lua reuses this.
+			vim.lsp.config("*", {
+				capabilities = { workspace = { fileOperations = { willRename = true, didRename = true } } },
+			})
+		end,
 		config = function()
 			vim.lsp.config("lua_ls", {
 				settings = {

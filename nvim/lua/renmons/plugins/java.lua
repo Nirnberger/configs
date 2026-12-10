@@ -185,6 +185,8 @@ local function start()
 		cmd = cmd,
 		cmd_env = jdk_latest and { JAVA_HOME = jdk_latest } or nil,
 		root_dir = root,
+		-- start_or_attach skips vim.lsp.config("*"); it holds the file rename support (lsp.lua)
+		capabilities = vim.lsp.config["*"].capabilities,
 		init_options = { bundles = bundles(), extendedClientCapabilities = extended },
 		settings = {
 			java = {

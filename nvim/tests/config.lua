@@ -318,6 +318,31 @@ local oil_messages = vim.fn.execute("messages")
 check(not oil_messages:find("Invalid buffer", 1, true), "wiping an oil buffer early: " .. oil_messages)
 vim.cmd("silent! %bwipeout!")
 
+-- LSP edits for a renamed file land in the new file; oil's autosave must not recreate the old one
+check(
+	vim.tbl_get(vim.lsp.config["*"], "capabilities", "workspace", "fileOperations", "willRename") == true,
+	"LSP clients offer willRename"
+)
+local old_file, new_file = oil_repo .. "/old.txt", oil_repo .. "/new.txt"
+vim.fn.writefile({ "old" }, old_file)
+local lsp_workspace = require("oil.lsp.workspace")
+local will_rename = lsp_workspace.will_rename_files
+lsp_workspace.will_rename_files = function()
+	local buf = vim.fn.bufadd(old_file)
+	vim.fn.bufload(buf)
+	vim.api.nvim_buf_set_lines(buf, 0, -1, true, { "new" })
+	local edit = { changes = { [vim.uri_from_fname(old_file)] = {} } }
+	return { { edit = edit, offset_encoding = "utf-16" } }
+end
+local did_perform = require("oil.lsp.helpers").will_perform_file_operations({
+	{ type = "move", entry_type = "file", src_url = "oil://" .. old_file, dest_url = "oil://" .. new_file },
+})
+lsp_workspace.will_rename_files = will_rename
+vim.uv.fs_rename(old_file, new_file)
+did_perform()
+check(vim.fn.filereadable(old_file) == 0, "rename leaves no old file behind")
+check(vim.fn.readfile(new_file)[1] == "new", "rename saves the LSP edit in the new file")
+vim.cmd("silent! %bwipeout!")
 vim.fn.delete(oil_repo, "rf")
 vim.fn.delete(plain_dir, "rf")
 

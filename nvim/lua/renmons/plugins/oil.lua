@@ -44,6 +44,60 @@ local function telescope_here(picker, theme)
 	end
 end
 
+-- oil (d3733d9) applies willRenameFiles edits before the move, i.e. to the buffer of the old path,
+-- and its autosave then writes that buffer back to the old path: the old file reappears with the
+-- edits (e.g. the new class name) and the moved file keeps its old content. Hand the edited text
+-- to the buffer of the new path first, so oil only saves the other files the server edited.
+local function move_lsp_edits_to_new_paths()
+	local helpers = require("oil.lsp.helpers")
+	local will_perform = helpers.will_perform_file_operations
+	helpers.will_perform_file_operations = function(actions)
+		local moves = {}
+		for _, action in ipairs(actions) do
+			local src_scheme, src = require("oil.util").parse_url(action.src_url or "")
+			local dest_scheme, dest = require("oil.util").parse_url(action.dest_url or "")
+			if action.type == "move" and src_scheme == "oil://" and dest_scheme == "oil://" then
+				table.insert(moves, { src = src, dest = dest })
+			end
+		end
+		local was_modified = {}
+		for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+			was_modified[buf] = vim.bo[buf].modified
+		end
+		local did_perform = will_perform(actions)
+		return function()
+			for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+				local name = vim.api.nvim_buf_get_name(buf)
+				if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].modified and vim.bo[buf].buftype == "" then
+					for _, move in ipairs(moves) do
+						-- a moved file, or a file inside a moved folder (folder paths end in "/")
+						local new = name == move.src and move.dest
+							or (vim.endswith(move.src, "/") and vim.startswith(name, move.src))
+								and move.dest .. name:sub(#move.src + 1)
+						if new and vim.uv.fs_stat(new) and not vim.uv.fs_stat(name) then
+							local target = vim.fn.bufadd(new)
+							vim.fn.bufload(target)
+							vim.api.nvim_buf_set_lines(target, 0, -1, true, vim.api.nvim_buf_get_lines(buf, 0, -1, true))
+							vim.bo[buf].modified = false
+							-- oil's autosave runs :update on the old path next, which writes even an
+							-- unmodified buffer when its file is missing; nofile buffers are skipped
+							vim.bo[buf].buftype = "nofile"
+							-- same rule as autosave_changes = "unmodified"
+							if not was_modified[buf] then
+								vim.api.nvim_buf_call(target, function()
+									vim.cmd.update({ mods = { emsg_silent = true, noautocmd = true } })
+								end)
+							end
+							break
+						end
+					end
+				end
+			end
+			did_perform()
+		end
+	end
+end
+
 return {
 	"stevearc/oil.nvim",
 	dependencies = {
@@ -104,6 +158,9 @@ return {
 		skip_confirm_for_simple_edits = true,
 		delete_to_trash = true,
 		watch_for_changes = true,
+		-- renames and moves send workspace/willRenameFiles, so jdtls / vtsls fix the imports;
+		-- "unmodified" writes the files the server edited unless they had unsaved changes of yours
+		lsp_file_methods = { enabled = true, autosave_changes = "unmodified" },
 		-- two sign columns for oil-git-status
 		win_options = { signcolumn = "yes:2" },
 		view_options = {
@@ -140,6 +197,7 @@ return {
 	},
 	config = function(_, opts)
 		require("oil").setup(opts)
+		move_lsp_edits_to_new_paths()
 		local git_status = require("oil-git-status")
 		git_status.setup()
 		-- oil-git-status (a3e2ccb) writes signs into its buffer once `git status` returns and
