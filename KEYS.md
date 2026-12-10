@@ -88,6 +88,7 @@ Leader is `Space`, local leader is `,`.
 | `-` / `<leader>e` | Open the folder of this file as a buffer (`-` again goes up) |
 | `<leader>nt` | Same as a floating window (toggle) |
 | `Enter` / `q` | Open the entry / close oil |
+| `g.` | Show gitignored files (`.git` and `.DS_Store` always stay hidden) |
 
 `nvim .` and `:e <folder>` open oil as well. Changes made outside nvim show up by themselves.
 

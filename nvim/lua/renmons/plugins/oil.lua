@@ -1,4 +1,32 @@
 -- File explorer: edit a folder like a buffer, rename / move / delete by editing lines, save with :w
+-- Gitignored names per folder, so is_hidden_file asks git once per folder and not per entry.
+-- Keyed on the folder's mtime: new, renamed or deleted entries (watcher, :w, a build) refresh it.
+local ignored_cache = {}
+local function gitignored(dir)
+	local stat = vim.uv.fs_stat(dir)
+	-- the folder can vanish while oil still renders it, and vim.system fails on a missing cwd
+	if not stat then
+		return {}
+	end
+	local mtime = stat.mtime.sec .. "." .. stat.mtime.nsec
+	local cached = ignored_cache[dir]
+	if cached and cached.mtime == mtime then
+		return cached.names
+	end
+	local names = {}
+	-- outside a git repo git fails and nothing counts as ignored
+	local result = vim
+		.system({ "git", "ls-files", "--ignored", "--exclude-standard", "--others", "--directory" }, { cwd = dir, text = true })
+		:wait()
+	if result.code == 0 then
+		for line in vim.gsplit(result.stdout, "\n", { plain = true, trimempty = true }) do
+			names[(line:gsub("/$", ""))] = true
+		end
+	end
+	ignored_cache[dir] = { mtime = mtime, names = names }
+	return names
+end
+
 return {
 	"stevearc/oil.nvim",
 	dependencies = { "nvim-tree/nvim-web-devicons" },
@@ -56,7 +84,17 @@ return {
 		skip_confirm_for_simple_edits = true,
 		delete_to_trash = true,
 		watch_for_changes = true,
-		view_options = { show_hidden = true },
+		view_options = {
+			-- dotfiles stay visible; gitignored entries are hidden until `g.`
+			show_hidden = false,
+			is_hidden_file = function(name, bufnr)
+				local dir = require("oil").get_current_dir(bufnr)
+				return dir ~= nil and gitignored(dir)[name] == true
+			end,
+			is_always_hidden = function(name)
+				return name == ".DS_Store" or name == ".git"
+			end,
+		},
 		keymaps = {
 			["q"] = "actions.close",
 			["<C-h>"] = false, -- keep Ctrl h/j/k/l for tmux-navigator

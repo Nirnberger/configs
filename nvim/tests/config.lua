@@ -243,6 +243,49 @@ check(#oil_bufs == 0, "oil buffers stay out of sessions")
 vim.cmd("silent! %bwipeout!")
 vim.fn.delete(oil_dir, "rf")
 
+-- oil hides .git/.DS_Store always and gitignored entries until g.; plain folders show everything
+local function oil_entries()
+	local names = {}
+	for i = 1, vim.api.nvim_buf_line_count(0) do
+		local entry = require("oil").get_entry_on_line(0, i)
+		if entry then
+			names[entry.name] = true
+		end
+	end
+	return names
+end
+local oil_repo = vim.fn.tempname()
+vim.fn.mkdir(oil_repo, "p")
+oil_repo = vim.fn.resolve(oil_repo)
+vim.system({ "git", "init", "-q", oil_repo }):wait()
+vim.fn.writefile({ "ignored.log" }, oil_repo .. "/.gitignore")
+for _, name in ipairs({ "kept.txt", "ignored.log", ".DS_Store" }) do
+	vim.fn.writefile({}, oil_repo .. "/" .. name)
+end
+vim.cmd("edit " .. vim.fn.fnameescape(oil_repo))
+wait_oil()
+local shown = oil_entries()
+check(shown["kept.txt"] and shown[".gitignore"], "oil lists normal files and dotfiles")
+check(not shown["ignored.log"], "oil hides gitignored files")
+check(not shown[".git"] and not shown[".DS_Store"], "oil hides .git and .DS_Store")
+require("oil").toggle_hidden()
+vim.wait(2000, function()
+	return oil_entries()["ignored.log"] ~= nil
+end)
+shown = oil_entries()
+check(shown["ignored.log"], "g. shows gitignored files")
+check(not shown[".git"] and not shown[".DS_Store"], "g. keeps .git and .DS_Store hidden")
+require("oil").toggle_hidden()
+local plain_dir = vim.fn.tempname()
+vim.fn.mkdir(plain_dir, "p")
+vim.fn.writefile({}, plain_dir .. "/ignored.log")
+vim.cmd("edit " .. vim.fn.fnameescape(plain_dir))
+wait_oil()
+check(oil_entries()["ignored.log"], "oil works outside git repos")
+
+vim.fn.delete(oil_repo, "rf")
+vim.fn.delete(plain_dir, "rf")
+
 -- gitsigns' per-file diff maps sit in the same <leader>gd group
 vim.cmd("edit " .. vim.fn.fnameescape(vim.fn.stdpath("config") .. "/init.lua"))
 check(
