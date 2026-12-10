@@ -1,12 +1,12 @@
 #!/usr/bin/env zsh
-# Regression test for the tmux autostart in zsh/.zshrc: terminal windows that start at the same
-# time (Ghostty restoring its windows) must each end up in their own session, never two on one.
+# Tests zsh/tmux-autostart.zsh: terminal windows that start at the same time (Ghostty restoring
+# its windows) must each end up in their own session, never two on one.
 # Runs on private sockets with an empty HOME, so neither the real tmux server nor tmux.conf is used.
-# Usage: zsh zsh/tests/tmux-autostart.zsh [path/to/.zshrc]
+# Usage: zsh zsh/tests/tmux-autostart.zsh
 emulate -R zsh
 zmodload zsh/system
 
-zshrc=${1:-${0:A:h:h}/.zshrc}
+snippet=${0:A:h:h}/tmux-autostart.zsh
 # short path: unix socket paths are limited to ~104 bytes on macOS
 tmp=$(mktemp -d /tmp/tmux-autostart.XXXXXX) || exit 1
 outer=(tmux -S $tmp/outer.sock -f /dev/null)
@@ -19,10 +19,6 @@ cleanup() {
 }
 trap cleanup EXIT
 mkdir -p $tmp/home $tmp/inner
-
-snippet=$tmp/autostart.zsh
-awk '/^# persistent tmux session on startup/{p=1} p{print} p&&/^fi$/{exit}' $zshrc >$snippet
-[[ -s $snippet ]] || { print -u2 "FAIL: tmux autostart block not found in $zshrc"; exit 1 }
 
 failures=0 checks=0
 check() { # check <description> <command...>
@@ -77,6 +73,35 @@ check "the lock is free while the clients run (tmux does not inherit it)" lock_f
 inner detach-client -s main
 start_windows 1
 check "a new window takes main again once its window is gone" eval 'inner list-clients -t main | grep -q .'
+
+# detached sessions are reused: main first, then the most recently used one, never scratch
+reset
+inner new-session -d -s old
+sleep 1.1 # session_activity has a resolution of seconds
+inner new-session -d -s freegraph
+inner new-session -d -s scratch
+inner new-session -d -s main
+start_windows 2
+check "2 windows take main and the most recent detached session: $(client_sessions | xargs)" \
+  [ "$(client_sessions | xargs)" = "freegraph main" ]
+start_windows 2
+check "then the older one, then a new session: $(client_sessions | xargs)" \
+  eval '[[ $(client_sessions | grep -c .) -eq 4 ]] && client_sessions | grep -qx old && clients_distinct 4'
+check "the scratch popup session is never taken" eval '! client_sessions | grep -qx scratch'
+
+# tmux start with a saved state: windows starting alongside wait for the restored sessions.
+# A stand-in for continuum restores freegraph after a second and runs the post-restore hook.
+reset
+mkdir -p $tmp/home/.config/tmux $tmp/home/.local/share/tmux/resurrect
+touch $tmp/home/.local/share/tmux/resurrect/last
+cat >$tmp/home/.config/tmux/tmux.conf <<'CONF'
+set -g @continuum-restore on
+run-shell -b 'sleep 1; tmux new-session -d -s freegraph; tmux set -gu @autostart_restoring'
+CONF
+start_windows 2
+check "after a restore the windows show main and the restored session: $(client_sessions | xargs)" \
+  [ "$(client_sessions | xargs)" = "freegraph main" ]
+rm -r $tmp/home/.config/tmux
 
 print "$checks checks, $failures failed"
 (( failures == 0 ))

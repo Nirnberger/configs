@@ -8,7 +8,7 @@ so the other apps' config dirs never get committed.
 | `nvim/` | Neovim (lazy.nvim, plugins pinned in `lazy-lock.json`) |
 | `tmux/` | tmux, plugins via TPM (installed, not committed) |
 | `ghostty/` | Ghostty terminal (installed by the `Brewfile`) |
-| `zsh/` | `.zshrc`, symlinked to `~/.zshrc` by `install.sh` |
+| `zsh/` | `.zshrc`, symlinked to `~/.zshrc` by `install.sh`; `tmux-autostart.zsh`, sourced by it |
 
 All key bindings: [KEYS.md](KEYS.md).
 
@@ -78,9 +78,10 @@ nvim "+checkhealth renmons"
 ```
 
 CI (`.github/workflows/shell.yml`) runs when `zsh/`, `install.sh` or `tmux/scripts/` change:
-`zsh -n zsh/.zshrc`, `shellcheck install.sh tmux/scripts/*.sh` and
-`zsh zsh/tests/tmux-autostart.zsh` (terminal windows that start together each get their own tmux
-session; runs on private sockets, never touches the real tmux server).
+`zsh -n` on both zsh files, `shellcheck install.sh tmux/scripts/*.sh` and
+`zsh zsh/tests/tmux-autostart.zsh` (`zsh/tmux-autostart.zsh`: terminal windows that start together
+each get their own tmux session, detached sessions are reused; runs on private sockets, never
+touches the real tmux server).
 
 ## Adding a plugin
 

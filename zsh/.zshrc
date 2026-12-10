@@ -74,44 +74,8 @@ fpath=(~/.zsh/completions $fpath)
 for f in ~/.zshrc.d/*.zsh(N); do source $f; done
 unset f
 
-# persistent tmux session on startup if not open already
-# only in the real terminals: shells in IDEs or app panels (Claude, IntelliJ, VS Code) stay plain
-if [[ -o interactive ]] && command -v tmux >/dev/null 2>&1 && [[ -z "$TMUX" ]] &&
-  [[ "$TERM_PROGRAM" == ghostty || -n "$ALACRITTY_WINDOW_ID" ]]; then
-  # main already open in a terminal window: a second window would only mirror it,
-  # so it gets its own session (prefix w switches between them).
-  # Ghostty restores several windows at once, so the choice runs under a lock and the chosen
-  # session is claimed with this shell's pid (the tmux client's pid after exec); without that,
-  # every window sees main free and they all attach to it.
-  _tmux_taken() {
-    local info pid
-    info=$(tmux display -p -t "=$1:" '#{session_attached} #{@autostart_claim}' 2>/dev/null) || return 1
-    (( ${info%% *} > 0 )) && return 0
-    pid=${info#* }
-    # claimed by a shell that has not attached yet
-    [[ -n $pid ]] && kill -0 $pid 2>/dev/null &&
-      ! tmux list-clients -F '#{client_pid}' 2>/dev/null | grep -qx -- $pid
-  }
-  _tmux_target= _tmux_lock_file="${TMUX_TMPDIR:-${TMPDIR:-/tmp}}/tmux-autostart-$UID.lock"
-  if zmodload zsh/system 2>/dev/null && : >> $_tmux_lock_file &&
-    zsystem flock -t 5 -f _tmux_lock $_tmux_lock_file 2>/dev/null; then
-    if ! tmux has-session -t '=main' 2>/dev/null; then
-      tmux new-session -d -s main && _tmux_target=main
-    elif ! _tmux_taken main; then
-      _tmux_target=main
-    else
-      _tmux_target=$(tmux new-session -d -P -F '#{session_name}')
-    fi
-    [[ -n $_tmux_target ]] && tmux set -t "=$_tmux_target:" @autostart_claim $$
-    zsystem flock -u $_tmux_lock
-  fi
-  unfunction _tmux_taken
-  unset _tmux_lock _tmux_lock_file
-  [[ -n $_tmux_target ]] && exec tmux attach -t "=$_tmux_target"
-  # no lock (zsh/system missing, timeout): unguarded fallback
-  [[ -n "$(tmux list-clients -t main 2>/dev/null)" ]] && exec tmux new-session
-  exec tmux new-session -A -s main
-fi
+# tmux on startup in the real terminals, one session per terminal window (see the file)
+source ${${(%):-%x}:A:h}/tmux-autostart.zsh
 
 # Docker CLI completions (Docker Desktop)
 fpath=("$HOME/.docker/completions" $fpath)

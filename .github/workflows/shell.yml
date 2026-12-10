@@ -15,7 +15,7 @@ jobs:
       - name: zshrc syntax
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq zsh tmux
-          zsh -n zsh/.zshrc
+          zsh -n zsh/.zshrc && zsh -n zsh/tmux-autostart.zsh
 
       - name: tmux autostart
         run: zsh zsh/tests/tmux-autostart.zsh
