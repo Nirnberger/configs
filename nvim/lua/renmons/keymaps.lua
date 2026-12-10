@@ -31,7 +31,7 @@ map("v", "K", ":m '<-2<CR>gv=gv", { silent = true, desc = "Move selection up" })
 map("n", "<C-d>", "<C-d>zz", { desc = "Scroll down centered" })
 map("n", "<C-u>", "<C-u>zz", { desc = "Scroll up centered" })
 
--- Window movement <C-h/j/k/l> (also into tmux panes): lazy/tmux-navigator.lua
+-- Window movement <C-h/j/k/l> (also into tmux panes): plugins/tmux-navigator.lua
 
 -- Window splits
 map("n", "<leader>sv", "<C-w>v", { desc = "Split window vertically" })
@@ -104,7 +104,7 @@ map("n", "<leader>bd", function()
 	pcall(vim.cmd, "bdelete! " .. buf)
 end, { desc = "Delete buffer" })
 
--- Diagnostics: next / previous without [d ]d (problem lists: lazy/trouble.lua)
+-- Diagnostics: next / previous without [d ]d (problem lists: plugins/trouble.lua)
 map("n", "<leader>xj", function()
 	vim.diagnostic.jump({ count = 1 })
 end, { desc = "Next diagnostic" })

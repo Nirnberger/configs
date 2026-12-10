@@ -53,7 +53,7 @@ Then:
 | `util.lua` | small helpers shared by the modules and plugin specs |
 | `autocmds.lua` | trailing whitespace, reload files changed outside nvim |
 | `lazy_init.lua` | lazy.nvim bootstrap and pinning |
-| `lazy/*.lua` | one file per plugin: spec, opts, keys |
+| `plugins/*.lua` | one file per plugin: spec, opts, keys |
 
 ## Checks
 
@@ -86,12 +86,12 @@ change (both also when `check` itself changes).
 
 ## Adding a plugin
 
-1. Add one spec file `nvim/lua/renmons/lazy/<name>.lua`. Always give it a trigger (`event`, `cmd`,
+1. Add one spec file `nvim/lua/renmons/plugins/<name>.lua`. Always give it a trigger (`event`, `cmd`,
    `ft` or `keys`) so it does not load at startup.
 2. `:Lazy` installs it; restart nvim and check the trigger actually fires.
 3. Commit the spec and `nvim/lazy-lock.json`. If it adds keymaps, add them to `KEYS.md`.
 4. Needs a binary? Add it to the `Brewfile` or to `ensure_installed` in
-   `nvim/lua/renmons/lazy/mason.lua`.
+   `nvim/lua/renmons/plugins/mason.lua`.
 
 ## Troubleshooting
 
