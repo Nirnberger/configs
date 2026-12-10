@@ -285,6 +285,21 @@ vim.cmd("edit " .. vim.fn.fnameescape(plain_dir))
 wait_oil()
 check(oil_entries()["ignored.log"], "oil works outside git repos")
 
+-- buffer-local oil keys
+vim.cmd("edit " .. vim.fn.fnameescape(oil_repo))
+wait_oil()
+for _, lhs in ipairs({ "gd", "gy", "<C-x>", "<leader>ff", "<leader>fg" }) do
+	check(vim.fn.maparg(lhs, "n", false, true).buffer == 1, "oil maps " .. lhs .. " in its buffer")
+end
+local columns = #require("oil.config").columns
+vim.api.nvim_feedkeys("gd", "mx", false)
+check(#require("oil.config").columns == columns + 2, "gd shows size and mtime")
+vim.api.nvim_feedkeys("gd", "mx", false)
+check(#require("oil.config").columns == columns, "gd hides them again")
+vim.fn.search("kept.txt")
+vim.api.nvim_feedkeys('"agy', "mx", false)
+check(vim.fn.getreg("a") == oil_repo .. "/kept.txt", "gy yanks the full path: " .. vim.fn.getreg("a"))
+
 -- oil-git-status must not fail when an oil buffer is gone before `git status` returns
 check(vim.g.oil_git_status_guarded == 2, "oil-git-status guards found")
 vim.api.nvim_create_autocmd("User", {

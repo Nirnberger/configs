@@ -27,6 +27,23 @@ local function gitignored(dir)
 	return names
 end
 
+local function base_columns()
+	-- the icon column is devicons-only: without a Nerd Font skip it
+	return vim.g.have_nerd_font and { "icon" } or {}
+end
+local show_details = false
+
+-- Telescope picker scoped to the folder shown in oil
+local function telescope_here(picker, theme)
+	return function()
+		local opts = { cwd = require("oil").get_current_dir() }
+		if theme then
+			opts = require("telescope.themes")["get_" .. theme](opts)
+		end
+		require("telescope.builtin")[picker](opts)
+	end
+end
+
 return {
 	"stevearc/oil.nvim",
 	dependencies = {
@@ -82,8 +99,7 @@ return {
 		})
 	end,
 	opts = {
-		-- the icon column is devicons-only: without a Nerd Font skip it
-		columns = vim.g.have_nerd_font and { "icon" } or {},
+		columns = base_columns(),
 		default_file_explorer = true,
 		skip_confirm_for_simple_edits = true,
 		delete_to_trash = true,
@@ -105,6 +121,21 @@ return {
 			["q"] = "actions.close",
 			["<C-h>"] = false, -- keep Ctrl h/j/k/l for tmux-navigator
 			["<C-l>"] = false,
+			["<C-x>"] = { "actions.select", opts = { horizontal = true }, desc = "Open in a horizontal split" },
+			["gy"] = { "actions.yank_entry", desc = "Yank the full path" },
+			["gd"] = {
+				desc = "Toggle size and date columns",
+				callback = function()
+					show_details = not show_details
+					local cols = base_columns()
+					if show_details then
+						vim.list_extend(cols, { "size", "mtime" })
+					end
+					require("oil").set_columns(cols)
+				end,
+			},
+			["<leader>ff"] = { callback = telescope_here("find_files", "dropdown"), desc = "Find files in this folder" },
+			["<leader>fg"] = { callback = telescope_here("live_grep"), desc = "Grep in this folder" },
 		},
 	},
 	config = function(_, opts)

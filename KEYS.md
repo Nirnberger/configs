@@ -88,7 +88,11 @@ Leader is `Space`, local leader is `,`.
 | `-` / `<leader>e` | Open the folder of this file as a buffer (`-` again goes up) |
 | `<leader>nt` | Same as a floating window (toggle) |
 | `Enter` / `q` | Open the entry / close oil |
+| `<C-x>` / `<C-s>` | Open the entry in a horizontal / vertical split |
 | `g.` | Show gitignored files (`.git` and `.DS_Store` always stay hidden) |
+| `gd` | Show / hide size and modification time |
+| `gy` | Copy the full path of the entry |
+| `<leader>ff` / `<leader>fg` | Find files / grep in this folder (Telescope) |
 
 `nvim .` and `:e <folder>` open oil as well. The two columns left of the names show the git status (index, working tree). Changes made outside nvim show up by themselves.
 
