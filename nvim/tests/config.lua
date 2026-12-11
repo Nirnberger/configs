@@ -342,9 +342,73 @@ vim.uv.fs_rename(old_file, new_file)
 did_perform()
 check(vim.fn.filereadable(old_file) == 0, "rename leaves no old file behind")
 check(vim.fn.readfile(new_file)[1] == "new", "rename saves the LSP edit in the new file")
+
 vim.cmd("silent! %bwipeout!")
 vim.fn.delete(oil_repo, "rf")
 vim.fn.delete(plain_dir, "rf")
+
+-- vtsls only implements didRename (moved folders included) and fixes the imports afterwards
+-- through workspace/applyEdit; those files must be saved, not left modified in hidden buffers
+-- outside a git repo and deleted at the end: gitsigns still attaches to the edited file
+local rename_root = vim.fn.resolve(vim.fn.tempname())
+vim.fn.mkdir(rename_root .. "/lib", "p")
+local importer = rename_root .. "/importer.txt"
+vim.fn.writefile({ "lib" }, importer)
+local renamed
+local fake_id = vim.lsp.start({
+	name = "fake-did-rename",
+	root_dir = rename_root,
+	cmd = function(dispatchers)
+		local closing = false
+		return {
+			request = function(method, _, callback)
+				local folders = { { pattern = { glob = "**/*", matches = "folder" } } }
+				callback(nil, method == "initialize" and {
+					capabilities = { workspace = { fileOperations = { didRename = { filters = folders } } } },
+				} or nil)
+				return true, 1
+			end,
+			notify = function(method, params)
+				if method == "workspace/didRenameFiles" then
+					renamed = params.files
+					local range = { start = { line = 0, character = 0 }, ["end"] = { line = 0, character = 3 } }
+					vim.schedule(function()
+						dispatchers.server_request("workspace/applyEdit", {
+							edit = { changes = { [vim.uri_from_fname(importer)] = { { range = range, newText = "core" } } } },
+						})
+					end)
+				end
+				return true
+			end,
+			is_closing = function()
+				return closing
+			end,
+			terminate = function()
+				closing = true
+			end,
+		}
+	end,
+}, { attach = false })
+vim.wait(2000, function()
+	return fake_id and vim.lsp.get_client_by_id(fake_id).initialized
+end)
+local did_move = require("oil.lsp.helpers").will_perform_file_operations({
+	{
+		type = "move",
+		entry_type = "directory",
+		src_url = "oil://" .. rename_root .. "/lib/",
+		dest_url = "oil://" .. rename_root .. "/core/",
+	},
+})
+vim.uv.fs_rename(rename_root .. "/lib", rename_root .. "/core")
+did_move()
+vim.wait(2000, function()
+	return vim.fn.readfile(importer)[1] == "core"
+end)
+check(renamed ~= nil, "a moved folder reaches didRename servers")
+check(vim.fn.readfile(importer)[1] == "core", "late rename edits are saved")
+check(vim.fn.bufexists(importer) == 0, "late rename edits leave no hidden buffer")
+vim.lsp.get_client_by_id(fake_id):stop(true)
 
 -- gitsigns' per-file diff maps sit in the same <leader>gd group
 vim.cmd("edit " .. vim.fn.fnameescape(vim.fn.stdpath("config") .. "/init.lua"))
@@ -469,6 +533,7 @@ check(
 )
 vim.fn.delete(ssh_file)
 vim.fn.delete(ssh_out)
+vim.fn.delete(rename_root, "rf")
 
 if failures > 0 then
 	print(("%d/%d config checks failed"):format(failures, checks))

@@ -98,6 +98,68 @@ local function move_lsp_edits_to_new_paths()
 	end
 end
 
+-- vtsls only implements didRenameFiles: it fixes the imports after the move through
+-- workspace/applyEdit, which oil's autosave never sees, so the edited files stay unsaved.
+-- Save those late edits (for 10 s after a rename) by the same rule as autosave_changes = "unmodified".
+local late_edits_until = 0
+local function save_late_rename_edits()
+	local workspace = require("oil.lsp.workspace")
+	local did_rename = workspace.did_rename_files
+	workspace.did_rename_files = function(files)
+		late_edits_until = vim.uv.now() + 10000
+		-- oil filters didRename after the move, so isdirectory() is false for a moved folder's old
+		-- path and "matches = folder" filters (vtsls) skip it; answer from the new path instead
+		local isdirectory = rawget(vim.fn, "isdirectory")
+		rawset(vim.fn, "isdirectory", function(path)
+			if files[path] and not vim.uv.fs_stat(path) then
+				path = files[path]
+			end
+			return vim.api.nvim_call_function("isdirectory", { path })
+		end)
+		local ok, err = pcall(did_rename, files)
+		rawset(vim.fn, "isdirectory", isdirectory)
+		assert(ok, err)
+	end
+
+	local apply_edit = vim.lsp.handlers["workspace/applyEdit"]
+	vim.lsp.handlers["workspace/applyEdit"] = function(err, params, ctx, ...)
+		local client = vim.lsp.get_client_by_id(ctx.client_id)
+		if
+			vim.uv.now() > late_edits_until
+			or not (client and params and params.edit)
+			or vim.tbl_get(client.server_capabilities, "workspace", "fileOperations", "willRename")
+		then
+			return apply_edit(err, params, ctx, ...)
+		end
+		local uris = vim.tbl_keys(params.edit.changes or {})
+		for _, change in ipairs(params.edit.documentChanges or {}) do
+			if change.textDocument then
+				table.insert(uris, change.textDocument.uri)
+			end
+		end
+		local before = {}
+		for _, uri in ipairs(uris) do
+			local existed = vim.fn.bufexists(vim.uri_to_fname(uri)) == 1
+			local buf = vim.uri_to_bufnr(uri)
+			before[buf] = { existed = existed, modified = vim.bo[buf].modified }
+		end
+		local result = apply_edit(err, params, ctx, ...)
+		if result and result.applied then
+			for buf, was in pairs(before) do
+				if not was.modified and vim.api.nvim_buf_is_loaded(buf) then
+					vim.api.nvim_buf_call(buf, function()
+						vim.cmd.update({ mods = { emsg_silent = true, noautocmd = true } })
+					end)
+					if not was.existed then
+						vim.api.nvim_buf_delete(buf, { force = true })
+					end
+				end
+			end
+		end
+		return result
+	end
+end
+
 return {
 	"stevearc/oil.nvim",
 	dependencies = {
@@ -198,6 +260,7 @@ return {
 	config = function(_, opts)
 		require("oil").setup(opts)
 		move_lsp_edits_to_new_paths()
+		save_late_rename_edits()
 		local git_status = require("oil-git-status")
 		git_status.setup()
 		-- oil-git-status (a3e2ccb) writes signs into its buffer once `git status` returns and

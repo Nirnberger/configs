@@ -46,6 +46,8 @@ return {
 							functionLikeReturnTypes = { enabled = true },
 						},
 					},
+					-- vtsls reads this one for moved folders and .js files
+					javascript = { updateImportsOnFileMove = { enabled = "always" } },
 					vtsls = { autoUseWorkspaceTsdk = true }, -- the project's own typescript version
 				},
 			})
