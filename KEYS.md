@@ -239,6 +239,7 @@ name on the left of the status bar turns orange.
 | `prefix D` | Dev boxes: go to the `boxes` session and pick a box; each box gets its own window |
 | `prefix w` | All sessions and windows as a tree, with preview. Each terminal window (`Cmd N`, or Ghostty restoring its windows) gets a session no other window shows: `main`, else the most recently used session without a window (not `scratch`), else a new numbered one. Sessions stay after closing the window (`Ctrl d` in `prefix f` closes one) |
 | `prefix G` | lazygit in a popup (current folder) |
+| `prefix e` | This pane's whole scrollback as text in nvim (popup, cursor at the end): search, copy, `gf` on paths. Nothing runs again; `:q` closes |
 | `prefix p` | Scratch shell in a popup, `exit` closes it |
 | `prefix Space` | Pick a hash / URL / path / ARN from the screen: `Enter` copies, `Tab` types it |
 | `prefix d` | Detach, asks first (`y`): hides tmux **and closes the terminal window** (zsh starts tmux with exec); sessions keep running |

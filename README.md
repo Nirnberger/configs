@@ -78,6 +78,8 @@ change (both also when `check` itself changes).
     each get their own tmux session, detached sessions are reused)
   - `tmux/tests/detach-on-destroy.zsh` (closing a session's last pane closes only that terminal
     window)
+  - `tmux/tests/scrollback.zsh` (`prefix e` opens the pane's whole scrollback in nvim, then removes
+    the temp file)
   - `shellcheck check install.sh tmux/scripts/*.sh`
 
   The tmux tests run on private sockets and never touch the real tmux server.

@@ -94,6 +94,7 @@ check_shell() {
   step "zsh syntax" zsh_syntax
   step "tmux autostart" zsh zsh/tests/tmux-autostart.zsh
   step "tmux detach-on-destroy" zsh tmux/tests/detach-on-destroy.zsh
+  step "tmux scrollback in nvim" zsh tmux/tests/scrollback.zsh
   step "shellcheck" shellcheck check install.sh tmux/scripts/*.sh
 }
 
