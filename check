@@ -53,6 +53,13 @@ health() {
   return $rc
 }
 
+zsh_syntax() {
+  local f
+  for f in zsh/.zshrc zsh/tmux-autostart.zsh zsh/tests/*.zsh tmux/tests/*.zsh; do
+    zsh -n "$f" || return 1
+  done
+}
+
 check_nvim() {
   local stylua
   if stylua=$(stylua_bin); then
@@ -69,7 +76,7 @@ check_nvim() {
 }
 
 check_shell() {
-  step "zsh syntax" sh -c 'for f in zsh/.zshrc zsh/tmux-autostart.zsh zsh/tests/*.zsh tmux/tests/*.zsh; do zsh -n "$f" || exit 1; done'
+  step "zsh syntax" zsh_syntax
   step "tmux autostart" zsh zsh/tests/tmux-autostart.zsh
   step "tmux detach-on-destroy" zsh tmux/tests/detach-on-destroy.zsh
   step "shellcheck" shellcheck check install.sh tmux/scripts/*.sh
