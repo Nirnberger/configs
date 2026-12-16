@@ -3,7 +3,7 @@
 # Usage: ./check [nvim|shell|health]...   (no argument: all three)
 #   nvim    stylua, Lua compiles, lazy-lock.json, spell unit checks, blink.cmp, config tests
 #   shell   zsh -n, tmux tests (private sockets, never the real server), shellcheck
-#   health  :checkhealth renmons (environment report; fails on errors)
+#   health  :checkhealth renmons (environment report; fails on errors), Brewfile entries installed
 # Runs every step of a group and lists the failed ones at the end.
 set -uo pipefail
 
@@ -60,6 +60,21 @@ zsh_syntax() {
   done
 }
 
+# only missing entries fail: outdated-but-installed tools still work
+brewfile_installed() {
+  if ! command -v brew >/dev/null; then
+    echo "brew not found, skipping Brewfile check"
+    return 0
+  fi
+  # no auto-update: a check must not change the machine (and it is slow)
+  HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ENV_HINTS=1 brew bundle check --no-upgrade --verbose --file=Brewfile
+}
+
+check_health() {
+  step "checkhealth renmons" health
+  step "Brewfile installed" brewfile_installed
+}
+
 check_nvim() {
   local stylua
   if stylua=$(stylua_bin); then
@@ -87,7 +102,7 @@ for group in "$@"; do
   case $group in
     nvim) check_nvim ;;
     shell) check_shell ;;
-    health) step "checkhealth renmons" health ;;
+    health) check_health ;;
     *)
       echo "unknown check: $group (nvim, shell or health)" >&2
       exit 2

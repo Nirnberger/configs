@@ -81,8 +81,12 @@ change (both also when `check` itself changes).
   - `shellcheck check install.sh tmux/scripts/*.sh`
 
   The tmux tests run on private sockets and never touch the real tmux server.
-- `health` (local only): `:checkhealth renmons`, an environment report that fails on errors.
-  `nvim "+checkhealth renmons"` shows it interactively.
+- `health` (local only):
+  - `:checkhealth renmons`, an environment report that fails on errors.
+    `nvim "+checkhealth renmons"` shows it interactively.
+  - `brew bundle check --no-upgrade` against the `Brewfile`: lists and fails on missing entries
+    (outdated ones are fine), skipped when `brew` is not installed.
+    `brew bundle --file ~/.config/Brewfile` installs them.
 
 ## Adding a plugin
 
