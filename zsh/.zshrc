@@ -115,6 +115,10 @@ _cached_init starship starship init zsh
 [[ -f /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
   source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 
+# Reminds you of an existing alias when you type the full command (brew install zsh-you-should-use)
+[[ -f /opt/homebrew/share/zsh-you-should-use/you-should-use.plugin.zsh ]] &&
+  source /opt/homebrew/share/zsh-you-should-use/you-should-use.plugin.zsh
+
 # Node versions per project (.node-version, .nvmrc or engines.node), switched on cd.
 # Not cached like the inits above: the output holds a per-shell path.
 if command -v fnm >/dev/null 2>&1; then

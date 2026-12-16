@@ -45,6 +45,7 @@ brew "starship"
 brew "fnm"
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
+brew "zsh-you-should-use"
 brew "fzf-tab"
 
 # shell scripts: same lint as CI (.github/workflows/shell.yml)

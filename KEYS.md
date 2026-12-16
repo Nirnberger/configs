@@ -295,3 +295,6 @@ panes included. Leave it out to stay inside the pane.
 | `Tab` | Completion in fzf (type to filter, folders with a preview, `F1` / `F2` switch groups); `**<Tab>` still does fzf's path search |
 | `git lg` / `st` / `amend` / `undo` / `last` | Log graph / short status / amend without editing / undo last commit (changes stay staged) / last commit with files |
 | `git diff`, `git show` | Shown through delta (`n` / `N` next / previous file) |
+
+Typing a command that has an alias (e.g. `source ~/.zshrc`, alias `rsource`) prints a reminder of the alias
+(zsh-you-should-use); the command still runs.
